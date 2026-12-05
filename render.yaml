@@ -1,0 +1,34 @@
+# NEXORA — Render Blueprint
+# Render reads this file when you connect the GitHub repo (New -> Blueprint).
+# It creates: the API service (backend) + the static frontend.
+# Secrets are entered in the Render dashboard (Environment), never in git:
+#   DATABASE_URL  (your Neon connection string with the ROTATED password)
+services:
+  - type: web
+    name: nexora-api
+    runtime: python
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false  # set in dashboard (Neon URL)
+      - key: PYTHON_VERSION
+        value: 3.12.4
+  - type: web
+    name: nexora-web
+    runtime: static
+    region: singapore
+    buildCommand: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false  # set to https://nexora-api.onrender.com after first deploy
