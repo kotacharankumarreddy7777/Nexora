@@ -1,0 +1,32 @@
+import type { ApiProject, ApiTask, ApiSubtask, ApiBranch, ApiPullRequest, ApiIssue, ApiDoc, ApiDiscussion, ApiNotification, ApiActivity, ApiOverview, ApiUser, ApiModule, ApiMilestone, ApiComment, ApiAttachment, ApiDependency, ApiAnnouncement, ProjectHealth, ApiInvitation } from './api/client';
+
+export type { ApiProject, ApiTask, ApiSubtask, ApiBranch, ApiPullRequest, ApiIssue, ApiDoc, ApiDiscussion, ApiNotification, ApiActivity, ApiOverview, ApiUser, ApiModule, ApiMilestone, ApiComment, ApiAttachment, ApiDependency, ApiAnnouncement, ProjectHealth, ApiInvitation };
+export type Project = ApiProject;
+export type Task = ApiTask;
+export type Subtask = ApiSubtask;
+export type Branch = ApiBranch;
+export type PullRequest = ApiPullRequest;
+export type Issue = ApiIssue;
+export type DocItem = ApiDoc;
+export type DiscussionItem = ApiDiscussion;
+export type AppNotification = ApiNotification;
+export type ActivityItem = ApiActivity;
+export type AppUser = ApiUser;
+export type ProjectModule = ApiModule;
+export type Milestone = ApiMilestone;
+export type TaskComment = ApiComment;
+export type TaskAttachment = ApiAttachment;
+export type TaskDependency = ApiDependency;
+export type Announcement = ApiAnnouncement;
+export const PROJECT_TEMPLATES = ['Blank', 'Web App', 'API Service', 'Mobile', 'Research'];
+export const ROLES = ['admin', 'developer', 'reviewer', 'viewer'];
+export type Overview = ApiOverview;
+
+export type TaskStatus = 'Todo' | 'In Progress' | 'Review' | 'Done';
+export type Priority = 'Low' | 'Medium' | 'High';
+export const TASK_STATUSES: TaskStatus[] = ['Todo', 'In Progress', 'Review', 'Done'];
+export const PRIORITIES: Priority[] = ['Low', 'Medium', 'High'];
+export const PROJECT_STATUSES = ['Planning', 'In progress', 'Active', 'On hold', 'Done'];
+export const ISSUE_KINDS = ['Bug', 'Feature', 'Task', 'Question'];
+export const ISSUE_STATUSES = ['Open', 'In Progress', 'Closed'];
+export const PR_STATUSES = ['Open', 'Merged', 'Closed'];

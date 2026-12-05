@@ -1,0 +1,692 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Main Dashboard — MD1106 Team Development Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0E7F00',
+        'on-primary': '#FFFFFF',
+        'primary-bright': '#43C62E',
+        'primary-container': '#E4F9DF',
+        'on-primary-container': '#065300',
+        'secondary': '#2E6B21',
+        'on-secondary': '#FFFFFF',
+        'surface': '#F7FBF6',
+        'on-surface': '#111D14',
+        'surface-sidebar': '#FFFFFF',
+        'surface-glass': '#FFFFFF',
+        'surface-elevated': '#EEF6EA',
+        'on-surface-variant': '#4B5D4F',
+        'outline': '#C8DBC6',
+        'outline-variant': '#E1EDE0',
+        'success': '#0E7C47',
+        'on-success': '#FFFFFF',
+        'success-container': '#E2F7EC',
+        'info': '#0B66C3',
+        'on-info': '#FFFFFF',
+        'info-container': '#E5F1FF',
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF4DE',
+        'error': '#C92A35',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFE8EA',
+        'review': '#6E38D6',
+        'on-review': '#FFFFFF',
+        'review-container': '#F1EAFF',
+        'cancelled': '#525D66',
+        'on-cancelled': '#FFFFFF',
+        'cancelled-container': '#EDF0F2',
+        'urgent': '#B54800',
+        'on-urgent': '#FFFFFF',
+        'urgent-container': '#FFEDE2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(12px, -14px, 0) scale(1.03); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      50% { transform: translate3d(-14px, 10px, 0) rotate(3deg); }
+    }
+    @keyframes liquidEnter {
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(67, 198, 46, 0.08), 0 8px 28px -6px rgba(17, 29, 20, 0.07);
+    }
+    .liquid-card {
+      transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms ease-out, border-color 180ms ease-out;
+      animation: liquidEnter 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+    .liquid-card:hover {
+      transform: translate3d(0, -2px, 0);
+      box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 1), 0 14px 32px -8px rgba(67, 198, 46, 0.18);
+    }
+    .liquid-btn {
+      transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms ease-out, opacity 150ms ease-out;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 4px 14px -3px rgba(16, 138, 0, 0.22);
+    }
+    .liquid-btn:hover {
+      transform: translate3d(0, -1px, 0);
+      box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.85), 0 8px 22px -4px rgba(67, 198, 46, 0.30);
+    }
+    .liquid-btn:active { transform: scale(0.97); }
+    .animate-float-slow { animation: floatSlow 14s ease-in-out infinite; }
+    .animate-float-reverse { animation: floatReverse 18s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .liquid-card, .animate-float-slow, .animate-float-reverse { animation: none !important; }
+      .liquid-card:hover, .liquid-btn:hover { transform: none !important; }
+    }
+  </style>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      const cmdModal = document.getElementById('cmd-palette');
+      const openCmd = () => cmdModal && cmdModal.classList.remove('hidden');
+      const closeCmd = () => cmdModal && cmdModal.classList.add('hidden');
+      document.querySelectorAll('[data-cmd-trigger]').forEach(el => el.addEventListener('click', openCmd));
+      document.querySelectorAll('[data-cmd-close]').forEach(el => el.addEventListener('click', closeCmd));
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+        if (e.key === 'Escape') closeCmd();
+      });
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      document.querySelectorAll('[data-sidebar-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sidebar.classList.toggle('-translate-x-full');
+          backdrop.classList.toggle('hidden');
+        });
+      });
+    });
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-primary">
+  <div class="min-h-[1024px] flex bg-surface relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Organic leaf-green vector shapes, geometric rings & floating droplets for Liquid Glass -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(67,198,46,0.18),_transparent_52%),radial-gradient(ellipse_at_bottom_left,_rgba(67,198,46,0.14),_transparent_50%),radial-gradient(circle_at_50%_45%,_rgba(67,198,46,0.08),_transparent_60%)]"></div>
+      <svg class="animate-float-slow absolute -top-24 -right-24 w-[660px] h-[660px] text-primary-bright/25" viewBox="0 0 600 600" fill="currentColor" aria-hidden="true">
+        <path d="M447.5,118.2c58.3,47.6,92.4,127.8,76.4,200.8c-16,73-82.1,138.8-159.2,163.4c-77.1,24.6-165.2,8-221.4-45.9c-56.2-53.9-80.5-145.1-52.8-218.2c27.7-73.1,107.4-128.1,185.6-135.8C354.3,74.8,389.2,70.6,447.5,118.2z"></path>
+        <circle cx="95" cy="145" r="24"></circle>
+        <circle cx="55" cy="195" r="11"></circle>
+        <circle cx="515" cy="445" r="18"></circle>
+      </svg>
+      <svg class="animate-float-reverse absolute -bottom-32 -left-24 w-[580px] h-[580px] text-primary-bright/20" viewBox="0 0 600 600" fill="currentColor" aria-hidden="true">
+        <path d="M432.1,148.6c52.4,48.9,80.2,124.7,63.9,191.7c-16.3,67-76.7,125.2-148.9,144.8c-72.2,19.6-156.2,0.6-205.8-52.1c-49.6-52.7-64.8-139.1-36.7-207.8c28.1-68.7,99.5-119.7,172.3-125.8C349.7,93.3,379.7,99.7,432.1,148.6z"></path>
+        <circle cx="485" cy="120" r="22"></circle>
+        <circle cx="525" cy="155" r="12"></circle>
+      </svg>
+      <!-- Geometric orbital rings & crisp leaf-green accents -->
+      <svg class="animate-float-slow absolute top-1/3 left-1/2 -translate-x-1/2 w-[780px] h-[780px] text-primary-bright/15" viewBox="0 0 800 800" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="400" cy="400" r="260" stroke-width="1.5" stroke-dasharray="8 12"></circle>
+        <circle cx="400" cy="400" r="340" stroke-width="1"></circle>
+        <circle cx="620" cy="240" r="28" fill="currentColor" stroke="none"></circle>
+        <circle cx="175" cy="540" r="16" fill="currentColor" stroke="none"></circle>
+      </svg>
+    </div>
+
+    <div id="sidebar-backdrop" data-sidebar-toggle class="hidden fixed inset-0 z-30 bg-on-surface/20 backdrop-blur-sm lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-60 min-h-[1024px] bg-surface-sidebar/90 backdrop-blur-md border-r border-outline flex flex-col justify-between transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 lg:static shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-4 p-3">
+        <div class="flex items-center justify-between px-2 py-1.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-md bg-primary-container border border-primary/25 flex items-center justify-center text-primary">
+              <i data-lucide="layers" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+            <div>
+              <div data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-none">MD1106</div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Team Workspace</div>
+            </div>
+          </div>
+          <button type="button" data-sidebar-toggle aria-label="Close sidebar" class="lg:hidden p-1 rounded text-on-surface-variant hover:text-on-surface">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <button type="button" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md bg-surface border border-outline hover:border-primary/40 text-left transition-colors duration-state-change">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-primary-bright shrink-0"></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">MD1106 · Locator</span>
+          </div>
+          <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-on-surface-variant shrink-0" aria-hidden="true"></i>
+        </button>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-0.5">
+          <a href="../main-dashboard/MainDashboard.html" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md bg-primary-container border border-primary/25 text-primary font-label text-label-lg">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="../task-management/TaskManagement.html" class="flex items-center justify-between px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5"><i data-lucide="check-square" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span data-design-text-token="label-lg">My Tasks</span></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">14</span>
+          </a>
+          <a href="../project-overview/ProjectOverview.html" class="flex items-center justify-between px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5"><i data-lucide="folder-kanban" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span data-design-text-token="label-lg">Projects</span></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">4</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Teams</span>
+          </a>
+          <a href="../code-workspace/CodeWorkspace.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="code-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Code Workspace</span>
+          </a>
+          <a href="../repository-pull-requests/RepositoryAndPullRequests.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="git-branch" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Repository</span>
+          </a>
+          <a href="../repository-pull-requests/RepositoryAndPullRequests.html" class="flex items-center justify-between px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5"><i data-lucide="git-pull-request" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span data-design-text-token="label-lg">Pull Requests</span></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-review tabular-nums">5</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5"><i data-lucide="bug" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span data-design-text-token="label-lg">Issues &amp; Bugs</span></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-error tabular-nums">7</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="book-open" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Documentation</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="message-square" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Discussions</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Activity</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Analytics</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg transition-colors duration-state-change">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-outline-variant flex flex-col gap-1">
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-md">
+          <i data-lucide="life-buoy" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Help &amp; Support</span>
+        </a>
+        <button type="button" data-cmd-trigger class="flex items-center justify-between px-2.5 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-md text-left">
+          <span class="flex items-center gap-2.5"><i data-lucide="keyboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i><span data-design-text-token="label-md">Shortcuts</span></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-surface border border-outline">Ctrl+K</span>
+        </button>
+        <div class="mt-2 pt-2 border-t border-outline-variant flex items-center justify-between px-2 py-1.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-full bg-primary-container border border-primary/30 flex items-center justify-center font-label text-label-sm text-primary shrink-0">ER</div>
+            <div class="min-w-0">
+              <div data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Elena Rostova</div>
+              <div data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant truncate">Lead Architect</div>
+            </div>
+          </div>
+          <button type="button" aria-label="Sign Out" class="p-1.5 rounded-md text-on-surface-variant hover:text-error hover:bg-error-container transition-colors duration-state-change">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN SHELL COLUMN -->
+    <div class="flex-1 flex flex-col min-w-0 relative z-10">
+      <header class="sticky top-0 z-20 h-14 liquid-glass border-b border-outline px-4 lg:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" data-sidebar-toggle aria-label="Toggle navigation" class="lg:hidden liquid-btn inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface border border-outline text-on-surface-variant hover:text-on-surface">
+            <i data-lucide="panel-left" class="w-4 h-4"></i>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-on-surface-variant min-w-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md truncate hidden sm:inline">MD1106 Workspace</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 hidden sm:inline shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Overview</span>
+          </nav>
+          <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface/80 border border-outline ml-2">
+            <i data-lucide="radar" class="w-3.5 h-3.5 text-primary" aria-hidden="true"></i>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">MD1106 · Locator</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" data-cmd-trigger class="hidden sm:flex liquid-btn items-center justify-between gap-6 h-9 px-3 rounded-md bg-surface/80 border border-outline text-on-surface-variant hover:border-primary/40 hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-2">
+              <i data-lucide="search" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Search projects, tasks, files...</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-surface-glass border border-outline">Ctrl+K</span>
+          </button>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative liquid-btn inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface/80 border border-outline text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary-bright"></span>
+          </button>
+
+          <button type="button" aria-label="Help documentation" class="hidden sm:inline-flex liquid-btn items-center justify-center w-9 h-9 rounded-md bg-surface/80 border border-outline text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+          </button>
+
+          <button type="button" aria-label="Profile menu" class="liquid-btn inline-flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-md bg-surface/80 border border-outline hover:border-primary/40 transition-colors duration-state-change">
+            <span class="w-6 h-6 rounded-full bg-primary-container border border-primary/30 flex items-center justify-center font-label text-label-sm text-primary">ER</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-on-surface-variant hidden sm:inline"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT -->
+      <main class="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+        <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Welcome back, Developer</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">
+              4 active repositories · MD1106 Sprint 14 is on track for staging deployment on Dec 12.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="liquid-btn inline-flex items-center justify-center gap-2 h-9 px-4 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change">
+              <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg">Create Project</span>
+            </button>
+            <a href="../code-workspace/CodeWorkspace.html" class="liquid-btn inline-flex items-center justify-center gap-2 h-9 px-4 rounded-md bg-surface-glass/85 backdrop-blur-md border border-outline text-on-surface font-label text-label-lg hover:bg-surface-elevated hover:border-primary/40 transition-colors duration-state-change">
+              <i data-lucide="terminal" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg">Open Code Workspace</span>
+            </a>
+            <a href="../task-management/TaskManagement.html" class="liquid-btn inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-md bg-surface-glass/85 backdrop-blur-md border border-outline text-on-surface font-label text-label-lg hover:bg-surface-elevated transition-colors duration-state-change">
+              <i data-lucide="list-plus" class="w-4 h-4 text-on-surface-variant" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg">Create Task</span>
+            </a>
+            <button type="button" class="liquid-btn inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-md bg-surface-glass/85 backdrop-blur-md border border-outline text-on-surface font-label text-label-lg hover:bg-surface-elevated transition-colors duration-state-change">
+              <i data-lucide="user-plus" class="w-4 h-4 text-on-surface-variant" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg">Invite Member</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 6 Workspace Overview KPI Cards -->
+        <section aria-label="Workspace overview metrics" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-4 flex flex-col gap-2 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total Projects</span>
+              <i data-lucide="folder" class="w-4 h-4 text-on-surface-variant" aria-hidden="true"></i>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">8</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">+2 Q4</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-4 flex flex-col gap-2 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Active Projects</span>
+              <i data-lucide="activity" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">4</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-info">2 in CI</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-4 flex flex-col gap-2 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant truncate">Completed Tasks</span>
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-success shrink-0" aria-hidden="true"></i>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">128</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">84% rate</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-4 flex flex-col gap-2 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Pending Tasks</span>
+              <i data-lucide="clock" class="w-4 h-4 text-warning" aria-hidden="true"></i>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">24</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning">5 due soon</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-4 flex flex-col gap-2 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Team Members</span>
+              <i data-lucide="users" class="w-4 h-4 text-review" aria-hidden="true"></i>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">12</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">9 online</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-4 flex flex-col gap-2 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Open Issues</span>
+              <i data-lucide="alert-circle" class="w-4 h-4 text-error" aria-hidden="true"></i>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">7</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-error">2 critical</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div class="xl:col-span-8 flex flex-col gap-6">
+            <!-- Recent Projects -->
+            <section class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-5 flex flex-col gap-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Recent Projects</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Multi-project repositories managed in this workspace</p>
+                </div>
+                <a href="../project-overview/ProjectOverview.html" class="font-label text-label-md text-primary hover:underline flex items-center gap-1 shrink-0">
+                  <span data-design-text-token="label-md">View all</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface border border-primary/35 p-4 flex flex-col justify-between gap-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-md bg-primary-container border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                        <i data-lucide="radar" class="w-4 h-4" aria-hidden="true"></i>
+                      </div>
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">MD1106</span>
+                          <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-info-container text-info font-label text-label-sm">In Progress</span>
+                        </div>
+                        <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mt-0.5">Disaster &amp; Building Collapse Locator</h3>
+                      </div>
+                    </div>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant line-clamp-2">
+                    GPS distress beacon broadcasting and structural collapse telemetry for authorized rescue teams.
+                  </p>
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between font-mono text-mono-sm">
+                      <span class="text-on-surface-variant">Sprint 14</span>
+                      <span class="text-on-surface tabular-nums">74%</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-outline-variant overflow-hidden">
+                      <div class="h-full bg-primary-bright rounded-full" style="width: 74%"></div>
+                    </div>
+                  </div>
+                  <footer class="flex items-center justify-between pt-2 border-t border-outline-variant">
+                    <div class="flex -space-x-1.5">
+                      <span class="w-6 h-6 rounded-full bg-primary-container border border-surface text-primary font-label text-label-sm flex items-center justify-center">ER</span>
+                      <span class="w-6 h-6 rounded-full bg-info-container border border-surface text-info font-label text-label-sm flex items-center justify-center">MV</span>
+                      <span class="w-6 h-6 rounded-full bg-review-container border border-surface text-review font-label text-label-sm flex items-center justify-center">PN</span>
+                      <span class="w-6 h-6 rounded-full bg-warning-container border border-surface text-warning font-label text-label-sm flex items-center justify-center">KS</span>
+                    </div>
+                    <a href="../project-overview/ProjectOverview.html" class="font-label text-label-md text-primary hover:underline">Open Project</a>
+                  </footer>
+                </article>
+
+                <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-surface border border-outline p-4 flex flex-col justify-between gap-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-9 h-9 rounded-md bg-info-container border border-info/25 flex items-center justify-center text-info shrink-0">
+                        <i data-lucide="radio" class="w-4 h-4" aria-hidden="true"></i>
+                      </div>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">AG-204</span>
+                          <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-review-container text-review font-label text-label-sm">Review</span>
+                        </div>
+                        <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mt-0.5 truncate">Aegis Mesh Relay</h3>
+                      </div>
+                    </div>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant line-clamp-2">
+                    Low-power LoRaWAN packet forwarding daemon for off-grid emergency responder nodes.
+                  </p>
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between font-mono text-mono-sm">
+                      <span class="text-on-surface-variant">Release v2.1</span>
+                      <span class="text-on-surface tabular-nums">91%</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-outline-variant overflow-hidden">
+                      <div class="h-full bg-primary rounded-full" style="width: 91%"></div>
+                    </div>
+                  </div>
+                  <footer class="flex items-center justify-between pt-2 border-t border-outline-variant">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Updated 2h ago</span>
+                    <a href="../project-overview/ProjectOverview.html" class="font-label text-label-md text-on-surface hover:text-primary">Open Project</a>
+                  </footer>
+                </article>
+              </div>
+            </section>
+
+            <!-- My Assigned Tasks -->
+            <section class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-5 flex flex-col gap-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">My Assigned Tasks</h2>
+                <a href="../task-management/TaskManagement.html" class="font-label text-label-md text-primary hover:underline shrink-0">Open Kanban Board</a>
+              </div>
+              <div class="divide-y divide-outline-variant">
+                <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary shrink-0">MD-104</span>
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">Implement offline GPS mesh triangulation fallback</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-urgent-container text-urgent font-label text-label-sm">Urgent</span>
+                    <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-info-container text-info font-label text-label-sm">In Progress</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Dec 08</span>
+                  </div>
+                </div>
+                <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant shrink-0">MD-109</span>
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">Encrypt SOS payload with rescue-team Ed25519 keys</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-review-container text-review font-label text-label-sm">Review</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Dec 09</span>
+                  </div>
+                </div>
+                <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant shrink-0">MD-112</span>
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">Add structural collapse floor-level altitude estimator</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-error-container text-error font-label text-label-sm">Blocked</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Dec 11</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right 4 cols -->
+          <div class="xl:col-span-4 flex flex-col gap-6">
+            <section class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-5 flex flex-col gap-4 shadow-sm">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Project Progress</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">74% Overall</span>
+              </div>
+              <div class="flex items-end gap-2 h-28 pt-2">
+                <div class="flex-1 flex flex-col items-center gap-1.5">
+                  <div class="w-full bg-surface-elevated rounded-t-sm h-20 flex items-end"><div class="w-full bg-success rounded-t-sm" style="height: 85%"></div></div>
+                  <span class="font-mono text-label-sm text-on-surface-variant">API</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-1.5">
+                  <div class="w-full bg-surface-elevated rounded-t-sm h-20 flex items-end"><div class="w-full bg-primary-bright rounded-t-sm" style="height: 74%"></div></div>
+                  <span class="font-mono text-label-sm text-on-surface-variant">GPS</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-1.5">
+                  <div class="w-full bg-surface-elevated rounded-t-sm h-20 flex items-end"><div class="w-full bg-info rounded-t-sm" style="height: 62%"></div></div>
+                  <span class="font-mono text-label-sm text-on-surface-variant">UI</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-1.5">
+                  <div class="w-full bg-surface-elevated rounded-t-sm h-20 flex items-end"><div class="w-full bg-review rounded-t-sm" style="height: 90%"></div></div>
+                  <span class="font-mono text-label-sm text-on-surface-variant">Auth</span>
+                </div>
+                <div class="flex-1 flex flex-col items-center gap-1.5">
+                  <div class="w-full bg-surface-elevated rounded-t-sm h-20 flex items-end"><div class="w-full bg-warning rounded-t-sm" style="height: 48%"></div></div>
+                  <span class="font-mono text-label-sm text-on-surface-variant">QA</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-5 flex flex-col gap-3.5 shadow-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Team Workload</h2>
+              <div class="flex flex-col gap-3">
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between text-label-md"><span class="text-on-surface">Elena Rostova</span><span class="font-mono text-on-surface-variant tabular-nums">6 tasks · 82%</span></div>
+                  <div class="h-1.5 rounded-full bg-outline-variant"><div class="h-full rounded-full bg-primary-bright" style="width: 82%"></div></div>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between text-label-md"><span class="text-on-surface">Marcus Vance</span><span class="font-mono text-on-surface-variant tabular-nums">5 tasks · 68%</span></div>
+                  <div class="h-1.5 rounded-full bg-outline-variant"><div class="h-full rounded-full bg-info" style="width: 68%"></div></div>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between text-label-md"><span class="text-on-surface">Priya Nair</span><span class="font-mono text-on-surface-variant tabular-nums">7 tasks · 90%</span></div>
+                  <div class="h-1.5 rounded-full bg-outline-variant"><div class="h-full rounded-full bg-warning" style="width: 90%"></div></div>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between text-label-md"><span class="text-on-surface">Kenji Sato</span><span class="font-mono text-on-surface-variant tabular-nums">4 tasks · 55%</span></div>
+                  <div class="h-1.5 rounded-full bg-outline-variant"><div class="h-full rounded-full bg-success" style="width: 55%"></div></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-5 flex flex-col gap-3 shadow-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Recent Activity</h2>
+              <ul class="flex flex-col gap-3 text-body-sm">
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-primary-bright shrink-0"></span>
+                  <div>
+                    <p class="text-on-surface">Marcus merged <span class="font-mono text-primary">PR #142</span> into <span class="font-mono text-on-surface-variant">main</span></p>
+                    <span class="font-mono text-label-sm text-on-surface-variant">14m ago · MD1106</span>
+                  </div>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-warning shrink-0"></span>
+                  <div>
+                    <p class="text-on-surface">Deadline: <span class="font-mono text-warning">MD-104</span> Offline GPS Fallback</p>
+                    <span class="font-mono text-label-sm text-on-surface-variant">Due Dec 08 · High Priority</span>
+                  </div>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-success shrink-0"></span>
+                  <div>
+                    <p class="text-on-surface">Staging <span class="font-mono text-success">v0.14.2</span> passed health checks</p>
+                    <span class="font-mono text-label-sm text-on-surface-variant">1h ago · Kenji Sato</span>
+                  </div>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Command Palette Modal (Ctrl+K) -->
+  <div id="cmd-palette" class="hidden fixed inset-0 z-50 bg-on-surface/20 backdrop-blur-sm flex items-start justify-center pt-24 px-4">
+    <div class="w-full max-w-xl rounded-xl bg-surface-glass/95 backdrop-blur-md border border-outline shadow-lg overflow-hidden">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-outline">
+        <i data-lucide="search" class="w-4 h-4 text-primary"></i>
+        <input type="text" placeholder="Search projects, tasks, files, issues, members, docs..." class="w-full bg-transparent border-none text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 p-0">
+        <button type="button" data-cmd-close class="font-mono text-mono-sm text-on-surface-variant px-1.5 py-0.5 rounded bg-surface border border-outline">ESC</button>
+      </div>
+      <div class="p-3 flex flex-col gap-1 text-body-sm">
+        <div class="px-2 py-1 font-label text-label-sm text-on-surface-variant">Quick Jump</div>
+        <a href="../code-workspace/CodeWorkspace.html" class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-surface-elevated text-on-surface">
+          <span class="flex items-center gap-2.5"><i data-lucide="code-2" class="w-4 h-4 text-primary"></i> Open Code Workspace (MD1106)</span>
+          <span class="font-mono text-label-sm text-on-surface-variant">IDE</span>
+        </a>
+        <a href="../task-management/TaskManagement.html" class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-surface-elevated text-on-surface">
+          <span class="flex items-center gap-2.5"><i data-lucide="check-square" class="w-4 h-4 text-info"></i> MD-104 · Offline GPS mesh fallback</span>
+          <span class="font-mono text-label-sm text-on-surface-variant">Task</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>

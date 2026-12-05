@@ -1,0 +1,461 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Management — MD1106 Team Development Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0E7F00',
+        'on-primary': '#FFFFFF',
+        'primary-bright': '#43C62E',
+        'primary-container': '#E4F9DF',
+        'on-primary-container': '#065300',
+        'secondary': '#2E6B21',
+        'on-secondary': '#FFFFFF',
+        'surface': '#F7FBF6',
+        'on-surface': '#111D14',
+        'surface-sidebar': '#FFFFFF',
+        'surface-glass': '#FFFFFF',
+        'surface-elevated': '#EEF6EA',
+        'on-surface-variant': '#4B5D4F',
+        'outline': '#C8DBC6',
+        'outline-variant': '#E1EDE0',
+        'success': '#0E7C47',
+        'on-success': '#FFFFFF',
+        'success-container': '#E2F7EC',
+        'info': '#0B66C3',
+        'on-info': '#FFFFFF',
+        'info-container': '#E5F1FF',
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF4DE',
+        'error': '#C92A35',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFE8EA',
+        'review': '#6E38D6',
+        'on-review': '#FFFFFF',
+        'review-container': '#F1EAFF',
+        'cancelled': '#525D66',
+        'on-cancelled': '#FFFFFF',
+        'cancelled-container': '#EDF0F2',
+        'urgent': '#B54800',
+        'on-urgent': '#FFFFFF',
+        'urgent-container': '#FFEDE2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      const drawer = document.getElementById('task-drawer');
+      document.querySelectorAll('[data-open-drawer]').forEach(el => {
+        el.addEventListener('click', () => drawer && drawer.classList.remove('hidden'));
+      });
+      document.querySelectorAll('[data-close-drawer]').forEach(el => {
+        el.addEventListener('click', () => drawer && drawer.classList.add('hidden'));
+      });
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      document.querySelectorAll('[data-sidebar-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sidebar.classList.toggle('-translate-x-full');
+          backdrop.classList.toggle('hidden');
+        });
+      });
+    });
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-primary">
+  <div class="min-h-[1024px] flex bg-surface relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(67,198,46,0.14),_transparent_52%),radial-gradient(ellipse_at_bottom_left,_rgba(67,198,46,0.10),_transparent_50%)]"></div>
+      <svg class="absolute -top-24 -right-24 w-[620px] h-[620px] text-primary-bright/20" viewBox="0 0 600 600" fill="currentColor" aria-hidden="true">
+        <path d="M447.5,118.2c58.3,47.6,92.4,127.8,76.4,200.8c-16,73-82.1,138.8-159.2,163.4c-77.1,24.6-165.2,8-221.4-45.9c-56.2-53.9-80.5-145.1-52.8-218.2c27.7-73.1,107.4-128.1,185.6-135.8C354.3,74.8,389.2,70.6,447.5,118.2z"></path>
+        <circle cx="95" cy="145" r="24"></circle>
+        <circle cx="55" cy="195" r="11"></circle>
+        <circle cx="515" cy="445" r="18"></circle>
+      </svg>
+      <svg class="absolute -bottom-32 -left-24 w-[540px] h-[540px] text-primary-bright/15" viewBox="0 0 600 600" fill="currentColor" aria-hidden="true">
+        <path d="M432.1,148.6c52.4,48.9,80.2,124.7,63.9,191.7c-16.3,67-76.7,125.2-148.9,144.8c-72.2,19.6-156.2,0.6-205.8-52.1c-49.6-52.7-64.8-139.1-36.7-207.8c28.1-68.7,99.5-119.7,172.3-125.8C349.7,93.3,379.7,99.7,432.1,148.6z"></path>
+        <circle cx="485" cy="120" r="20"></circle>
+        <circle cx="525" cy="155" r="10"></circle>
+      </svg>
+    </div>
+    <div id="sidebar-backdrop" data-sidebar-toggle class="hidden fixed inset-0 z-30 bg-on-surface/20 backdrop-blur-sm lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-60 min-h-[1024px] bg-surface-sidebar/90 backdrop-blur-md border-r border-outline flex flex-col justify-between transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 lg:static shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-4 p-3">
+        <div class="flex items-center justify-between px-2 py-1.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-md bg-primary-container border border-primary/25 flex items-center justify-center text-primary">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="font-title text-title-md text-on-surface leading-none">MD1106</div>
+              <div class="font-label text-label-sm text-on-surface-variant">Team Workspace</div>
+            </div>
+          </div>
+          <button type="button" data-sidebar-toggle aria-label="Close sidebar" class="lg:hidden p-1 rounded text-on-surface-variant">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <button type="button" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md bg-surface border border-outline text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-primary-bright shrink-0"></span>
+            <span class="font-label text-label-md text-on-surface truncate">MD1106 · Locator</span>
+          </div>
+          <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-on-surface-variant shrink-0"></i>
+        </button>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-0.5">
+          <a href="../main-dashboard/MainDashboard.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>Overview</span>
+          </a>
+          <a href="../task-management/TaskManagement.html" aria-current="page" class="flex items-center justify-between px-2.5 py-2 rounded-md bg-primary-container border border-primary/25 text-primary font-label text-label-lg">
+            <span class="flex items-center gap-2.5"><i data-lucide="check-square" class="w-4 h-4 shrink-0"></i><span>My Tasks</span></span>
+            <span class="font-mono text-mono-sm text-primary tabular-nums">14</span>
+          </a>
+          <a href="../project-overview/ProjectOverview.html" class="flex items-center justify-between px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <span class="flex items-center gap-2.5"><i data-lucide="folder-kanban" class="w-4 h-4 shrink-0"></i><span>Projects</span></span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">4</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>Teams</span>
+          </a>
+          <a href="../code-workspace/CodeWorkspace.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="code-2" class="w-4 h-4 shrink-0"></i><span>Code Workspace</span>
+          </a>
+          <a href="../repository-pull-requests/RepositoryAndPullRequests.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="git-branch" class="w-4 h-4 shrink-0"></i><span>Repository</span>
+          </a>
+          <a href="../repository-pull-requests/RepositoryAndPullRequests.html" class="flex items-center justify-between px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <span class="flex items-center gap-2.5"><i data-lucide="git-pull-request" class="w-4 h-4 shrink-0"></i><span>Pull Requests</span></span>
+            <span class="font-mono text-mono-sm text-review tabular-nums">5</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <span class="flex items-center gap-2.5"><i data-lucide="bug" class="w-4 h-4 shrink-0"></i><span>Issues &amp; Bugs</span></span>
+            <span class="font-mono text-mono-sm text-error tabular-nums">7</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i><span>Documentation</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="message-square" class="w-4 h-4 shrink-0"></i><span>Discussions</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0"></i><span>Activity</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i><span>Analytics</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i><span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-outline-variant flex flex-col gap-1">
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-md">
+          <i data-lucide="life-buoy" class="w-4 h-4 shrink-0"></i><span>Help &amp; Support</span>
+        </a>
+        <div class="mt-2 pt-2 border-t border-outline-variant flex items-center justify-between px-2 py-1.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-full bg-primary-container border border-primary/30 flex items-center justify-center font-label text-label-sm text-primary shrink-0">ER</div>
+            <div class="min-w-0">
+              <div class="font-label text-label-md text-on-surface truncate">Elena Rostova</div>
+              <div class="font-label text-label-sm text-on-surface-variant truncate">Lead Architect</div>
+            </div>
+          </div>
+          <button type="button" aria-label="Sign Out" class="p-1.5 rounded-md text-on-surface-variant hover:text-error">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN SHELL COLUMN -->
+    <div class="flex-1 flex flex-col min-w-0 relative z-10">
+      <header class="sticky top-0 z-20 h-14 bg-surface-glass/80 backdrop-blur-md border-b border-outline px-4 lg:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" data-sidebar-toggle aria-label="Toggle navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface border border-outline text-on-surface-variant">
+            <i data-lucide="panel-left" class="w-4 h-4"></i>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-on-surface-variant min-w-0">
+            <span class="font-label text-label-md truncate hidden sm:inline">MD1106 · Locator</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 hidden sm:inline shrink-0"></i>
+            <span class="font-label text-label-lg text-on-surface truncate">Task Management</span>
+          </nav>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" class="hidden sm:flex items-center justify-between gap-6 h-9 px-3 rounded-md bg-surface border border-outline text-on-surface-variant">
+            <span class="flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i><span class="font-body text-body-sm">Search tasks...</span></span>
+            <span class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-surface-glass border border-outline">Ctrl+K</span>
+          </button>
+          <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface border border-outline text-on-surface-variant">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary-bright"></span>
+          </button>
+          <button type="button" aria-label="Profile menu" class="inline-flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-md bg-surface border border-outline">
+            <span class="w-6 h-6 rounded-full bg-primary-container border border-primary/30 flex items-center justify-center font-label text-label-sm text-primary">ER</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 lg:p-6 flex flex-col gap-5 min-w-0">
+        <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface">Sprint 14 Task Board</h1>
+            <p class="font-body text-body-sm text-on-surface-variant">Drag and drop tasks across workflow stages · Click any card to inspect details.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-2 h-9 px-3 rounded-md bg-surface-glass/85 border border-outline">
+              <i data-lucide="filter" class="w-3.5 h-3.5 text-on-surface-variant"></i>
+              <span class="font-label text-label-md text-on-surface">Assignee: All (4)</span>
+            </div>
+            <div class="flex items-center gap-2 h-9 px-3 rounded-md bg-surface-glass/85 border border-outline">
+              <i data-lucide="flag" class="w-3.5 h-3.5 text-on-surface-variant"></i>
+              <span class="font-label text-label-md text-on-surface">Priority: All</span>
+            </div>
+            <button type="button" class="inline-flex items-center gap-2 h-9 px-4 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Create Task</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 6-Column Kanban Board -->
+        <section aria-label="Kanban board" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4 items-start">
+          <div class="rounded-lg bg-surface-glass/75 backdrop-blur-md border border-outline p-3 flex flex-col gap-3 shadow-sm">
+            <header class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-cancelled"></span><h2 class="font-title text-title-md text-on-surface">Backlog</h2></div>
+              <span class="font-mono text-label-sm px-2 py-0.5 rounded-full bg-surface text-on-surface-variant tabular-nums">3</span>
+            </header>
+            <article data-open-drawer class="cursor-pointer rounded-lg bg-surface border border-outline p-3.5 flex flex-col gap-2.5 hover:border-primary/40 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-on-surface-variant">MD-118</span>
+                <span class="px-2 py-0.5 rounded-full bg-cancelled-container text-cancelled font-label text-label-sm">Low</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface">Export GeoJSON archive</h3>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-surface-glass border border-outline font-label text-label-sm text-on-surface-variant">GIS</span>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-outline-variant text-on-surface-variant font-label text-label-sm">
+                <span class="w-6 h-6 rounded-full bg-info-container text-info flex items-center justify-center">MV</span>
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex items-center gap-1"><i data-lucide="message-square" class="w-3 h-3"></i>2</span>
+                  <span>Dec 16</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="rounded-lg bg-surface-glass/75 backdrop-blur-md border border-outline p-3 flex flex-col gap-3 shadow-sm">
+            <header class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-warning"></span><h2 class="font-title text-title-md text-on-surface">To Do</h2></div>
+              <span class="font-mono text-label-sm px-2 py-0.5 rounded-full bg-surface text-on-surface-variant tabular-nums">4</span>
+            </header>
+            <article data-open-drawer class="cursor-pointer rounded-lg bg-surface border border-outline p-3.5 flex flex-col gap-2.5 hover:border-primary/40 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-on-surface-variant">MD-115</span>
+                <span class="px-2 py-0.5 rounded-full bg-warning-container text-warning font-label text-label-sm">Medium</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface text-balance">Thermal drone overlay toggle</h3>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-surface-glass border border-outline font-label text-label-sm text-on-surface-variant">UI</span>
+                <span class="px-2 py-0.5 rounded bg-surface-glass border border-outline font-label text-label-sm text-on-surface-variant">Map</span>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-outline-variant text-on-surface-variant font-label text-label-sm">
+                <span class="w-6 h-6 rounded-full bg-primary-container text-primary flex items-center justify-center">ER</span>
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex items-center gap-1"><i data-lucide="paperclip" class="w-3 h-3"></i>1</span>
+                  <span class="inline-flex items-center gap-1"><i data-lucide="message-square" class="w-3 h-3"></i>3</span>
+                  <span>Dec 12</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="rounded-lg bg-surface-glass/75 backdrop-blur-md border border-outline p-3 flex flex-col gap-3 shadow-sm">
+            <header class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-info"></span><h2 class="font-title text-title-md text-on-surface">In Progress</h2></div>
+              <span class="font-mono text-label-sm px-2 py-0.5 rounded-full bg-surface text-info tabular-nums">3</span>
+            </header>
+            <article data-open-drawer class="cursor-pointer rounded-lg bg-surface border border-primary/40 p-3.5 flex flex-col gap-2.5 hover:border-primary transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-primary">MD-104</span>
+                <span class="px-2 py-0.5 rounded-full bg-urgent-container text-urgent font-label text-label-sm">Urgent</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface text-balance">Offline GPS mesh fallback</h3>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-surface-glass border border-outline font-label text-label-sm text-on-surface-variant">Core</span>
+                <span class="px-2 py-0.5 rounded bg-surface-glass border border-outline font-label text-label-sm text-on-surface-variant">Mesh</span>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-outline-variant text-on-surface-variant font-label text-label-sm">
+                <span class="w-6 h-6 rounded-full bg-primary-container text-primary flex items-center justify-center">ER</span>
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex items-center gap-1"><i data-lucide="paperclip" class="w-3 h-3"></i>2</span>
+                  <span class="inline-flex items-center gap-1"><i data-lucide="message-square" class="w-3 h-3"></i>4</span>
+                  <span class="text-urgent">Dec 08</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="rounded-lg bg-surface-glass/75 backdrop-blur-md border border-outline p-3 flex flex-col gap-3 shadow-sm">
+            <header class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-review"></span><h2 class="font-title text-title-md text-on-surface">In Review</h2></div>
+              <span class="font-mono text-label-sm px-2 py-0.5 rounded-full bg-surface text-review tabular-nums">2</span>
+            </header>
+            <article data-open-drawer class="cursor-pointer rounded-lg bg-surface border border-outline p-3.5 flex flex-col gap-2.5 hover:border-primary/40 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-on-surface-variant">MD-109</span>
+                <span class="px-2 py-0.5 rounded-full bg-review-container text-review font-label text-label-sm">High</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface text-balance">Encrypt SOS with Ed25519</h3>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-surface-glass border border-outline font-label text-label-sm text-on-surface-variant">Security</span>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-outline-variant text-on-surface-variant font-label text-label-sm">
+                <span class="w-6 h-6 rounded-full bg-review-container text-review flex items-center justify-center">PN</span>
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex items-center gap-1"><i data-lucide="message-square" class="w-3 h-3"></i>6</span>
+                  <span>Dec 09</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="rounded-lg bg-surface-glass/75 backdrop-blur-md border border-outline p-3 flex flex-col gap-3 shadow-sm">
+            <header class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-success"></span><h2 class="font-title text-title-md text-on-surface">Completed</h2></div>
+              <span class="font-mono text-label-sm px-2 py-0.5 rounded-full bg-surface text-success tabular-nums">8</span>
+            </header>
+            <article data-open-drawer class="cursor-pointer rounded-lg bg-surface border border-outline p-3.5 flex flex-col gap-2.5 hover:border-primary/40 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-on-surface-variant">MD-098</span>
+                <span class="px-2 py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">Done</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface text-balance">WebSocket live beacon stream</h3>
+              <div class="flex items-center justify-between pt-2 border-t border-outline-variant text-on-surface-variant font-label text-label-sm">
+                <span class="w-6 h-6 rounded-full bg-warning-container text-warning flex items-center justify-center">KS</span>
+                <span>Dec 02</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="rounded-lg bg-surface-glass/75 backdrop-blur-md border border-outline p-3 flex flex-col gap-3 shadow-sm">
+            <header class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-error"></span><h2 class="font-title text-title-md text-on-surface">Blocked</h2></div>
+              <span class="font-mono text-label-sm px-2 py-0.5 rounded-full bg-surface text-error tabular-nums">1</span>
+            </header>
+            <article data-open-drawer class="cursor-pointer rounded-lg bg-surface border border-error/35 p-3.5 flex flex-col gap-2.5 hover:border-error transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-error">MD-112</span>
+                <span class="px-2 py-0.5 rounded-full bg-error-container text-error font-label text-label-sm">Blocked</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface text-balance">Floor-level altitude estimator</h3>
+              <div class="flex items-center justify-between pt-2 border-t border-outline-variant text-on-surface-variant font-label text-label-sm">
+                <span class="w-6 h-6 rounded-full bg-info-container text-info flex items-center justify-center">MV</span>
+                <span class="text-error">Needs SDK</span>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Task Detail Drawer -->
+  <div id="task-drawer" class="hidden fixed inset-0 z-50 bg-on-surface/20 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md min-h-[1024px] bg-surface-glass/95 backdrop-blur-md border-l border-outline p-6 flex flex-col justify-between overflow-y-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-primary">MD-104</span>
+          <button type="button" data-close-drawer aria-label="Close drawer" class="p-1.5 rounded-md bg-surface border border-outline text-on-surface-variant hover:text-on-surface">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <h2 class="font-headline text-headline-md text-on-surface">Offline GPS mesh triangulation fallback</h2>
+        <p class="font-body text-body-sm text-on-surface-variant">
+          When cellular and satellite GPS signals drop inside collapsed concrete structures, broadcast BLE/LoRa neighbor pings to triangulate relative coordinates for rescue teams.
+        </p>
+        <div class="grid grid-cols-2 gap-3 p-3 rounded-lg bg-surface border border-outline text-body-sm">
+          <div><div class="text-on-surface-variant text-label-sm">Status</div><div class="text-info font-label mt-0.5">In Progress</div></div>
+          <div><div class="text-on-surface-variant text-label-sm">Priority</div><div class="text-urgent font-label mt-0.5">Urgent</div></div>
+          <div><div class="text-on-surface-variant text-label-sm">Assignee</div><div class="text-on-surface font-label mt-0.5">Elena Rostova</div></div>
+          <div><div class="text-on-surface-variant text-label-sm">Due Date</div><div class="font-mono text-on-surface mt-0.5">Dec 08, 2026</div></div>
+        </div>
+      </div>
+      <div class="pt-4 border-t border-outline flex justify-end gap-2">
+        <button type="button" data-close-drawer class="h-9 px-4 rounded-md bg-primary text-on-primary font-label text-label-lg">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>

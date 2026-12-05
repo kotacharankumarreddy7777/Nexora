@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0e7f00" />
+<title>NEXORA — Offline</title>
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f7fbf6; color: #111d14; display: grid; place-items: center; min-height: 100vh; }
+  .card { background: #fff; border: 1px solid #c8dbc6; border-radius: 14px; padding: 32px; max-width: 420px; margin: 16px; text-align: center; box-shadow: 0 8px 30px rgba(30,74,28,.06); }
+  .mark { width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 12px; background: #e4f9df; color: #0e7f00; display: grid; place-items: center; font-weight: 700; font-size: 20px; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  p { font-size: 13px; color: #4b5d4f; line-height: 1.6; margin: 0 0 16px; }
+  button { background: #0e7f00; color: #fff; border: 0; border-radius: 7px; padding: 10px 18px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  button:hover { background: #0b6900; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="mark">M</div>
+    <h1>You are offline</h1>
+    <p>NEXORA could not load this page and no cached copy is available yet. Task changes made offline are saved on this device and will sync automatically when the connection returns.</p>
+    <button type="button" onclick="window.location.reload()">Try again</button>
+  </main>
+</body>
+</html>

@@ -1,0 +1,482 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Overview — MD1106 Team Development Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0E7F00',
+        'on-primary': '#FFFFFF',
+        'primary-bright': '#43C62E',
+        'primary-container': '#E4F9DF',
+        'on-primary-container': '#065300',
+        'secondary': '#2E6B21',
+        'on-secondary': '#FFFFFF',
+        'surface': '#F7FBF6',
+        'on-surface': '#111D14',
+        'surface-sidebar': '#FFFFFF',
+        'surface-glass': '#FFFFFF',
+        'surface-elevated': '#EEF6EA',
+        'on-surface-variant': '#4B5D4F',
+        'outline': '#C8DBC6',
+        'outline-variant': '#E1EDE0',
+        'success': '#0E7C47',
+        'on-success': '#FFFFFF',
+        'success-container': '#E2F7EC',
+        'info': '#0B66C3',
+        'on-info': '#FFFFFF',
+        'info-container': '#E5F1FF',
+        'warning': '#9A5B00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF4DE',
+        'error': '#C92A35',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFE8EA',
+        'review': '#6E38D6',
+        'on-review': '#FFFFFF',
+        'review-container': '#F1EAFF',
+        'cancelled': '#525D66',
+        'on-cancelled': '#FFFFFF',
+        'cancelled-container': '#EDF0F2',
+        'urgent': '#B54800',
+        'on-urgent': '#FFFFFF',
+        'urgent-container': '#FFEDE2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      document.querySelectorAll('[data-sidebar-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sidebar.classList.toggle('-translate-x-full');
+          backdrop.classList.toggle('hidden');
+        });
+      });
+    });
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-primary">
+  <div class="min-h-[1024px] flex bg-surface relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(67,198,46,0.14),_transparent_52%),radial-gradient(ellipse_at_bottom_left,_rgba(67,198,46,0.10),_transparent_50%)]"></div>
+      <svg class="absolute -top-24 -right-24 w-[620px] h-[620px] text-primary-bright/20" viewBox="0 0 600 600" fill="currentColor" aria-hidden="true">
+        <path d="M447.5,118.2c58.3,47.6,92.4,127.8,76.4,200.8c-16,73-82.1,138.8-159.2,163.4c-77.1,24.6-165.2,8-221.4-45.9c-56.2-53.9-80.5-145.1-52.8-218.2c27.7-73.1,107.4-128.1,185.6-135.8C354.3,74.8,389.2,70.6,447.5,118.2z"></path>
+        <circle cx="95" cy="145" r="24"></circle>
+        <circle cx="55" cy="195" r="11"></circle>
+        <circle cx="515" cy="445" r="18"></circle>
+      </svg>
+      <svg class="absolute -bottom-32 -left-24 w-[540px] h-[540px] text-primary-bright/15" viewBox="0 0 600 600" fill="currentColor" aria-hidden="true">
+        <path d="M432.1,148.6c52.4,48.9,80.2,124.7,63.9,191.7c-16.3,67-76.7,125.2-148.9,144.8c-72.2,19.6-156.2,0.6-205.8-52.1c-49.6-52.7-64.8-139.1-36.7-207.8c28.1-68.7,99.5-119.7,172.3-125.8C349.7,93.3,379.7,99.7,432.1,148.6z"></path>
+        <circle cx="485" cy="120" r="20"></circle>
+        <circle cx="525" cy="155" r="10"></circle>
+      </svg>
+    </div>
+    <div id="sidebar-backdrop" data-sidebar-toggle class="hidden fixed inset-0 z-30 bg-on-surface/20 backdrop-blur-sm lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-60 min-h-[1024px] bg-surface-sidebar/90 backdrop-blur-md border-r border-outline flex flex-col justify-between transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 lg:static shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-4 p-3">
+        <div class="flex items-center justify-between px-2 py-1.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-md bg-primary-container border border-primary/25 flex items-center justify-center text-primary">
+              <i data-lucide="layers" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+            <div>
+              <div class="font-title text-title-md text-on-surface leading-none">MD1106</div>
+              <div class="font-label text-label-sm text-on-surface-variant">Team Workspace</div>
+            </div>
+          </div>
+          <button type="button" data-sidebar-toggle aria-label="Close sidebar" class="lg:hidden p-1 rounded text-on-surface-variant">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <button type="button" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md bg-surface border border-outline text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-primary-bright shrink-0"></span>
+            <span class="font-label text-label-md text-on-surface truncate">MD1106 · Locator</span>
+          </div>
+          <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-on-surface-variant shrink-0"></i>
+        </button>
+
+        <nav aria-label="Workspace navigation" class="flex flex-col gap-0.5">
+          <a href="../main-dashboard/MainDashboard.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>Overview</span>
+          </a>
+          <a href="../task-management/TaskManagement.html" class="flex items-center justify-between px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <span class="flex items-center gap-2.5"><i data-lucide="check-square" class="w-4 h-4 shrink-0"></i><span>My Tasks</span></span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">14</span>
+          </a>
+          <a href="../project-overview/ProjectOverview.html" aria-current="page" class="flex items-center justify-between px-2.5 py-2 rounded-md bg-primary-container border border-primary/25 text-primary font-label text-label-lg">
+            <span class="flex items-center gap-2.5"><i data-lucide="folder-kanban" class="w-4 h-4 shrink-0"></i><span>Projects</span></span>
+            <span class="font-mono text-mono-sm text-primary tabular-nums">4</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>Teams</span>
+          </a>
+          <a href="../code-workspace/CodeWorkspace.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="code-2" class="w-4 h-4 shrink-0"></i><span>Code Workspace</span>
+          </a>
+          <a href="../repository-pull-requests/RepositoryAndPullRequests.html" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="git-branch" class="w-4 h-4 shrink-0"></i><span>Repository</span>
+          </a>
+          <a href="../repository-pull-requests/RepositoryAndPullRequests.html" class="flex items-center justify-between px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <span class="flex items-center gap-2.5"><i data-lucide="git-pull-request" class="w-4 h-4 shrink-0"></i><span>Pull Requests</span></span>
+            <span class="font-mono text-mono-sm text-review tabular-nums">5</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <span class="flex items-center gap-2.5"><i data-lucide="bug" class="w-4 h-4 shrink-0"></i><span>Issues &amp; Bugs</span></span>
+            <span class="font-mono text-mono-sm text-error tabular-nums">7</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i><span>Documentation</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="message-square" class="w-4 h-4 shrink-0"></i><span>Discussions</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0"></i><span>Activity</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i><span>Analytics</span>
+          </a>
+          <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-elevated/70 font-label text-label-lg">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i><span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-outline-variant flex flex-col gap-1">
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-md">
+          <i data-lucide="life-buoy" class="w-4 h-4 shrink-0"></i><span>Help &amp; Support</span>
+        </a>
+        <div class="mt-2 pt-2 border-t border-outline-variant flex items-center justify-between px-2 py-1.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-full bg-primary-container border border-primary/30 flex items-center justify-center font-label text-label-sm text-primary shrink-0">ER</div>
+            <div class="min-w-0">
+              <div class="font-label text-label-md text-on-surface truncate">Elena Rostova</div>
+              <div class="font-label text-label-sm text-on-surface-variant truncate">Lead Architect</div>
+            </div>
+          </div>
+          <button type="button" aria-label="Sign Out" class="p-1.5 rounded-md text-on-surface-variant hover:text-error">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN SHELL COLUMN -->
+    <div class="flex-1 flex flex-col min-w-0 relative z-10">
+      <header class="sticky top-0 z-20 h-14 bg-surface-glass/80 backdrop-blur-md border-b border-outline px-4 lg:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" data-sidebar-toggle aria-label="Toggle navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface border border-outline text-on-surface-variant">
+            <i data-lucide="panel-left" class="w-4 h-4"></i>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-on-surface-variant min-w-0">
+            <span class="font-label text-label-md truncate hidden sm:inline">Projects</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 hidden sm:inline shrink-0"></i>
+            <span class="font-label text-label-lg text-on-surface truncate">MD1106 — Emergency Locator</span>
+          </nav>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" class="hidden sm:flex items-center justify-between gap-6 h-9 px-3 rounded-md bg-surface border border-outline text-on-surface-variant">
+            <span class="flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i><span class="font-body text-body-sm">Search projects, tasks, files...</span></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-surface-glass border border-outline">Ctrl+K</span>
+          </button>
+          <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface border border-outline text-on-surface-variant">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary-bright"></span>
+          </button>
+          <button type="button" aria-label="Profile menu" class="inline-flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-md bg-surface border border-outline">
+            <span class="w-6 h-6 rounded-full bg-primary-container border border-primary/30 flex items-center justify-center font-label text-label-sm text-primary">ER</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+        <section class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-5 flex flex-col gap-5 shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-lg bg-primary-container border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                <i data-lucide="radar" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="font-mono text-mono-sm text-primary px-2 py-0.5 rounded bg-primary-container border border-primary/25">MD1106</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-info-container text-info font-label text-label-sm">In Progress</span>
+                  <span class="font-label text-label-sm text-on-surface-variant">Disaster Management &amp; Emergency Response</span>
+                </div>
+                <h1 class="font-headline text-headline-lg text-on-surface mt-1.5">
+                  Disaster &amp; Building Collapse Emergency Location Locator
+                </h1>
+                <p class="font-body text-body-md text-on-surface-variant mt-1 max-w-3xl">
+                  An emergency response platform that allows citizens trapped during floods, structural collapses and other disasters to broadcast their GPS locations and emergency information to authorized rescue teams.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <a href="../code-workspace/CodeWorkspace.html" class="inline-flex items-center gap-2 h-9 px-4 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-secondary">
+                <i data-lucide="code-2" class="w-4 h-4"></i><span>Open IDE</span>
+              </a>
+              <button type="button" class="inline-flex items-center gap-2 h-9 px-3.5 rounded-md bg-surface border border-outline text-on-surface font-label text-label-lg hover:border-primary/40">
+                <i data-lucide="rocket" class="w-4 h-4 text-primary"></i><span>Deploy Staging</span>
+              </button>
+            </div>
+          </div>
+
+          <nav aria-label="Project sections" class="flex items-center gap-1 overflow-x-auto border-t border-outline-variant pt-3">
+            <a href="#" aria-current="page" class="px-3 py-1.5 rounded-md bg-primary-container text-primary font-label text-label-md whitespace-nowrap">Overview</a>
+            <a href="../task-management/TaskManagement.html" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Tasks</a>
+            <a href="../code-workspace/CodeWorkspace.html" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Code</a>
+            <a href="../repository-pull-requests/RepositoryAndPullRequests.html" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Repository</a>
+            <a href="#" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Issues</a>
+            <a href="#" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Team</a>
+            <a href="#" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Documentation</a>
+            <a href="#" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Activity</a>
+            <a href="#" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Settings</a>
+          </nav>
+        </section>
+
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <article class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-4 flex flex-col gap-2 shadow-sm">
+            <span class="font-label text-label-md text-on-surface-variant">Overall Completion</span>
+            <div class="flex items-center justify-between">
+              <span class="font-headline text-headline-lg text-primary tabular-nums">74%</span>
+              <span class="font-mono text-label-sm text-on-surface-variant">42 / 57 tasks</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-outline-variant"><div class="h-full bg-primary-bright rounded-full" style="width: 74%"></div></div>
+          </article>
+          <article class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-4 flex flex-col gap-2 shadow-sm">
+            <span class="font-label text-label-md text-on-surface-variant">Open Bugs</span>
+            <div class="flex items-center justify-between">
+              <span class="font-headline text-headline-lg text-error tabular-nums">4</span>
+              <span class="font-label text-label-sm text-urgent">1 critical</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant">GPS cold-start lock</span>
+          </article>
+          <article class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-4 flex flex-col gap-2 shadow-sm">
+            <span class="font-label text-label-md text-on-surface-variant">Assigned Team</span>
+            <div class="flex items-center justify-between">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums">4</span>
+              <span class="font-label text-label-sm text-success">All active</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant">4/4 developer slots filled</span>
+          </article>
+          <article class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-4 flex flex-col gap-2 shadow-sm">
+            <span class="font-label text-label-md text-on-surface-variant">Target Release</span>
+            <div class="flex items-center justify-between">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums">v1.0.0</span>
+              <span class="font-mono text-label-sm text-info">Dec 18</span>
+            </div>
+            <span class="font-body text-body-sm text-on-surface-variant">13 days remaining</span>
+          </article>
+        </section>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div class="xl:col-span-7 flex flex-col gap-6">
+            <section class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-5 flex flex-col gap-4 shadow-sm">
+              <h2 class="font-headline text-headline-md text-on-surface">Project Milestones</h2>
+              <div class="flex flex-col gap-3">
+                <div class="p-3.5 rounded-md bg-surface border border-outline flex items-center justify-between gap-4">
+                  <div>
+                    <div class="font-title text-title-md text-on-surface">M1 · Citizen SOS Beacon &amp; Offline Queue</div>
+                    <div class="font-body text-body-sm text-on-surface-variant">Completed Nov 24 · 18/18 tasks</div>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-success-container text-success font-label text-label-sm shrink-0">Completed</span>
+                </div>
+                <div class="p-3.5 rounded-md bg-surface border border-primary/35 flex items-center justify-between gap-4">
+                  <div>
+                    <div class="font-title text-title-md text-on-surface">M2 · Rescue Dispatch Live Map &amp; Mesh Relay</div>
+                    <div class="font-body text-body-sm text-on-surface-variant">Due Dec 12 · 16/22 tasks</div>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-info-container text-info font-label text-label-sm shrink-0">In Progress</span>
+                </div>
+                <div class="p-3.5 rounded-md bg-surface border border-outline flex items-center justify-between gap-4">
+                  <div>
+                    <div class="font-title text-title-md text-on-surface">M3 · Field Stress Test &amp; Production Cutover</div>
+                    <div class="font-body text-body-sm text-on-surface-variant">Due Dec 18 · 8/17 tasks</div>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-warning font-label text-label-sm shrink-0">Pending</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-5 flex flex-col gap-4 shadow-sm">
+              <div class="flex items-center justify-between">
+                <h2 class="font-headline text-headline-md text-on-surface">Recent Commits</h2>
+                <a href="../repository-pull-requests/RepositoryAndPullRequests.html" class="font-label text-label-md text-primary hover:underline">View repository</a>
+              </div>
+              <div class="w-full overflow-x-auto rounded-md border border-outline-variant bg-surface">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-outline bg-surface-elevated/60">
+                      <th scope="col" class="py-2.5 px-3 font-label text-label-md text-on-surface-variant">Commit</th>
+                      <th scope="col" class="py-2.5 px-3 font-label text-label-md text-on-surface-variant">Message</th>
+                      <th scope="col" class="py-2.5 px-3 font-label text-label-md text-on-surface-variant">Author</th>
+                      <th scope="col" class="py-2.5 px-3 font-label text-label-md text-on-surface-variant text-right">Time</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-outline-variant">
+                    <tr>
+                      <td class="py-2.5 px-3 font-mono text-mono-sm text-primary">a8f42c1</td>
+                      <td class="py-2.5 px-3 font-body text-body-sm text-on-surface">feat(gps): add triangulation fallback for low-signal zones</td>
+                      <td class="py-2.5 px-3 font-body text-body-sm text-on-surface-variant">Elena Rostova</td>
+                      <td class="py-2.5 px-3 font-mono text-mono-sm text-on-surface-variant text-right">14m ago</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 font-mono text-mono-sm text-primary">9c31d0e</td>
+                      <td class="py-2.5 px-3 font-body text-body-sm text-on-surface">fix(beacon): debounce battery-saver SOS retry loop</td>
+                      <td class="py-2.5 px-3 font-body text-body-sm text-on-surface-variant">Priya Nair</td>
+                      <td class="py-2.5 px-3 font-mono text-mono-sm text-on-surface-variant text-right">2h ago</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 font-mono text-mono-sm text-primary">7e11b4a</td>
+                      <td class="py-2.5 px-3 font-body text-body-sm text-on-surface">chore(ci): configure staging telemetry exporter</td>
+                      <td class="py-2.5 px-3 font-body text-body-sm text-on-surface-variant">Kenji Sato</td>
+                      <td class="py-2.5 px-3 font-mono text-mono-sm text-on-surface-variant text-right">5h ago</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <div class="xl:col-span-5 flex flex-col gap-6">
+            <section class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-5 flex flex-col gap-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-title text-title-md text-on-surface truncate">Assigned Team (4 Slots)</h2>
+                <span class="font-mono text-label-sm text-success shrink-0">4 / 4 Filled</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3 rounded-md bg-surface border border-outline flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-primary-container border border-primary/25 flex items-center justify-center font-label text-label-md text-primary shrink-0">ER</div>
+                  <div class="min-w-0">
+                    <div class="font-title text-title-md text-on-surface truncate">Elena Rostova</div>
+                    <div class="font-label text-label-sm text-on-surface-variant truncate">Lead Architect · GIS</div>
+                  </div>
+                </div>
+                <div class="p-3 rounded-md bg-surface border border-outline flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-info-container border border-info/25 flex items-center justify-center font-label text-label-md text-info shrink-0">MV</div>
+                  <div class="min-w-0">
+                    <div class="font-title text-title-md text-on-surface truncate">Marcus Vance</div>
+                    <div class="font-label text-label-sm text-on-surface-variant truncate">Backend &amp; Telemetry</div>
+                  </div>
+                </div>
+                <div class="p-3 rounded-md bg-surface border border-outline flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-review-container border border-review/25 flex items-center justify-center font-label text-label-md text-review shrink-0">PN</div>
+                  <div class="min-w-0">
+                    <div class="font-title text-title-md text-on-surface truncate">Priya Nair</div>
+                    <div class="font-label text-label-sm text-on-surface-variant truncate">Offline Mesh &amp; Mobile</div>
+                  </div>
+                </div>
+                <div class="p-3 rounded-md bg-surface border border-outline flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-warning-container border border-warning/25 flex items-center justify-center font-label text-label-md text-warning shrink-0">KS</div>
+                  <div class="min-w-0">
+                    <div class="font-title text-title-md text-on-surface truncate">Kenji Sato</div>
+                    <div class="font-label text-label-sm text-on-surface-variant truncate">DevOps &amp; Infra</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="rounded-lg bg-surface-glass/85 backdrop-blur-md border border-outline p-5 flex flex-col gap-3 shadow-sm">
+              <h2 class="font-headline text-headline-md text-on-surface">Recent Project Activity</h2>
+              <ul class="flex flex-col gap-3 text-body-sm">
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-primary-bright shrink-0"></span>
+                  <div>
+                    <p class="text-on-surface">Elena pushed <span class="font-mono text-primary">a8f42c1</span> to <span class="font-mono text-on-surface-variant">main</span></p>
+                    <span class="font-mono text-label-sm text-on-surface-variant">14m ago</span>
+                  </div>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-review shrink-0"></span>
+                  <div>
+                    <p class="text-on-surface">Priya requested review on <span class="font-mono text-review">PR #145</span></p>
+                    <span class="font-mono text-label-sm text-on-surface-variant">42m ago</span>
+                  </div>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-2 h-2 rounded-full bg-error shrink-0"></span>
+                  <div>
+                    <p class="text-on-surface text-balance">Bug <span class="font-mono text-error">BUG-39</span>: Barometer drift in basement levels</p>
+                    <span class="font-mono text-label-sm text-on-surface-variant">3h ago</span>
+                  </div>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

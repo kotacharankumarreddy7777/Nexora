@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.db
+.env
+.env.*
+!.env.example
+logs/
+.md1106-backups/
+.git/
+design-reference/
