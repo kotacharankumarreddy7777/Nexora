@@ -1,6 +1,7 @@
-# NEXORA — Render Blueprint
+# NEXORA — Render Blueprint (Native Python + Static; no Docker needed)
 # Render reads this file when you connect the GitHub repo (New -> Blueprint).
-# It creates: the API service (backend) + the static frontend.
+# IMPORTANT: Do NOT use "New -> Web Service" with Docker — use Blueprint so
+# the runtimes below are honored.
 # Secrets are entered in the Render dashboard (Environment), never in git:
 #   DATABASE_URL  (your Neon connection string with the ROTATED password)
 services:
@@ -23,6 +24,7 @@ services:
     name: nexora-web
     runtime: static
     region: singapore
+    rootDir: frontend
     buildCommand: npm ci --ignore-scripts --no-audit --no-fund && npm run build
     staticPublishPath: ./dist
     routes:
@@ -32,3 +34,4 @@ services:
     envVars:
       - key: VITE_API_URL
         sync: false  # set to https://nexora-api.onrender.com after first deploy
+    autoDeploy: true
