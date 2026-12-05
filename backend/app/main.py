@@ -791,9 +791,33 @@ def health_api(request: Request):
     return {"status": "ok", "service": "md1106-workspace-api"}
 
 
+@app.get("/")
+def root():
+    return {
+        "service": "NEXORA API",
+        "tagline": "One Workspace. Every Project. Unlimited Possibilities.",
+        "status": "ok",
+        "health": "/api/health",
+        "projects": "/api/projects",
+        "tasks": "/api/tasks",
+    }
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "md1106-workspace-api"}
+
+
+@app.get("/")
+def root():
+    return {
+        "service": "NEXORA API",
+        "tagline": "One Workspace. Every Project. Unlimited Possibilities.",
+        "status": "ok",
+        "health": "/api/health",
+        "projects": "/api/projects",
+        "tasks": "/api/tasks",
+    }
 
 
 # ---------------- Projects ----------------
