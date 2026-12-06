@@ -1,11 +1,21 @@
-# NEXORA API — Render Docker fallback (used only if Render picks Docker).
-# Preferred path: Blueprint (render.yaml, Python runtime). This file exists
-# so the Docker flow also succeeds from the repo root.
+# NEXORA — single-service image for Render (API + built frontend).
+# Build context: repo root.  Build:  docker build -f Dockerfile .
+# The backend serves frontend/dist at "/" (see backend/app/main.py);
+# /api/* routes take priority. DATABASE_URL comes from Render env.
+FROM node:22-alpine AS frontend-build
+WORKDIR /fe
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY frontend/ ./
+# Same-origin deployment: no VITE_API_URL needed (relative /api).
+RUN npm run build
+
 FROM python:3.12-slim
 WORKDIR /app
-ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 FRONTEND_DIST=/app/frontend-dist
 COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app ./app
+COPY --from=frontend-build /fe/dist ./frontend-dist
 EXPOSE 8000
 CMD ["sh", "-c", "python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

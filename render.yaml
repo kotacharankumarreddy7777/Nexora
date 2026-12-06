@@ -1,39 +1,20 @@
-# NEXORA — Render Blueprint (Native Python + Static; no Docker needed)
-# Render reads this file when you connect the GitHub repo (New -> Blueprint).
-# IMPORTANT: Do NOT use "New -> Web Service" with Docker — use Blueprint so
-# the runtimes below are honored.
-# Secrets are entered in the Render dashboard (Environment), never in git:
-#   DATABASE_URL  (your Neon connection string with the ROTATED password)
+# NEXORA — Render Blueprint (single service: API + frontend together)
+# Use: Render Dashboard -> New -> Blueprint -> select this repo -> Apply.
+# This creates ONE web service (nexora) from the root Dockerfile:
+#   - builds the React frontend (frontend/dist)
+#   - runs FastAPI which serves the app at / and APIs under /api/*
+# Required secret (dashboard only, never in git):
+#   DATABASE_URL = your Neon Postgres string (rotated password)
 services:
   - type: web
-    name: nexora-api
-    runtime: python
+    name: nexora
+    runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
     region: singapore
     plan: free
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
       - key: DATABASE_URL
         sync: false  # set in dashboard (Neon URL)
-      - key: PYTHON_VERSION
-        value: 3.12.4
-  - type: web
-    name: nexora-web
-    runtime: static
-    region: singapore
-    rootDir: frontend
-    buildCommand: npm ci --ignore-scripts --no-audit --no-fund && npm run build
-    staticPublishPath: ./dist
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    envVars:
-      - key: VITE_API_URL
-        sync: false  # set to https://nexora-api.onrender.com after first deploy
-    autoDeploy: true

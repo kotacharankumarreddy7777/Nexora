@@ -791,16 +791,6 @@ def health_api(request: Request):
     return {"status": "ok", "service": "md1106-workspace-api"}
 
 
-@app.get("/")
-def root():
-    return {
-        "service": "NEXORA API",
-        "tagline": "One Workspace. Every Project. Unlimited Possibilities.",
-        "status": "ok",
-        "health": "/api/health",
-        "projects": "/api/projects",
-        "tasks": "/api/tasks",
-    }
 
 
 @app.get("/health")
@@ -808,8 +798,28 @@ def health():
     return {"status": "ok", "service": "md1106-workspace-api"}
 
 
-@app.get("/")
-def root():
+
+
+# ---------------- Static frontend (single-service deploy) ----------------
+# IMPORTANT: this block is registered at the END of main.py (appended at the
+# bottom) so every /api/* route keeps priority. When the built frontend is
+# present (Render Docker image), "/" and SPA routes serve it; otherwise "/"
+# shows friendly JSON info. See the registration at the end of this file.
+from pathlib import Path as _Path
+
+from fastapi.responses import FileResponse as _FileResponse
+
+_FRONTEND_DIST = _Path(os.getenv("FRONTEND_DIST", "")).resolve() if os.getenv("FRONTEND_DIST") else _Path(__file__).resolve().parents[2] / "frontend" / "dist"
+_INDEX_HTML = _FRONTEND_DIST / "index.html"
+_HAS_FRONTEND = _INDEX_HTML.is_file()
+
+
+def _wants_html(request: Request) -> bool:
+    accept = (request.headers.get("accept") or "").lower()
+    return "text/html" in accept
+
+
+def _root_payload() -> dict:
     return {
         "service": "NEXORA API",
         "tagline": "One Workspace. Every Project. Unlimited Possibilities.",
@@ -817,8 +827,8 @@ def root():
         "health": "/api/health",
         "projects": "/api/projects",
         "tasks": "/api/tasks",
+        "frontend": "built-in (open this URL in a browser)" if _HAS_FRONTEND else "not built into this service",
     }
-
 
 # ---------------- Projects ----------------
 @app.get("/api/projects")
@@ -1206,3 +1216,43 @@ def overview(db: Session = Depends(get_db)):
         "notifications_unread": db.query(Notification).filter_by(is_read=0).count(),
         "branches": db.query(Branch).count(),
     }
+# ---------------- Static frontend registration (MUST stay last) ----------------
+@app.get("/")
+def root(request: Request):
+    if _HAS_FRONTEND and _wants_html(request):
+        return _FileResponse(_INDEX_HTML)
+    return _root_payload()
+
+
+@app.get("/{full_path:path}")
+def spa_fallback(full_path: str, request: Request):
+    # API + docs paths are handled by their own routes (404 JSON if missing).
+    if full_path.startswith("api/") or full_path in ("openapi.json", "docs", "redoc"):
+        raise HTTPException(404, "Not Found")
+    if _HAS_FRONTEND:
+        candidate = (_FRONTEND_DIST / full_path).resolve()
+        try:
+            candidate.relative_to(_FRONTEND_DIST)
+        except ValueError:
+            candidate = _INDEX_HTML
+        if candidate.is_file():
+            return _FileResponse(candidate)
+        return _FileResponse(_INDEX_HTML)
+    if _wants_html(request):
+        base = (os.getenv("FRONTEND_URL", "https://nexora-web.onrender.com")).rstrip("/")
+        html = (
+            "<!doctype html><html><head><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+            "<title>NEXORA API</title>"
+            "<style>body{font-family:system-ui;background:#f7fbf6;color:#111d14;display:grid;place-items:center;min-height:100vh;margin:0}"
+            ".c{background:#fff;border:1px solid #c8dbc6;border-radius:14px;padding:28px;max-width:480px;margin:16px}"
+            "a{color:#0e7f00;font-weight:600}</style></head><body><div class='c'>"
+            "<h1>NEXORA API</h1><p>One Workspace. Every Project. Unlimited Possibilities.</p>"
+            f"<p>This service is the API only. Open the web app at <a href='{base}'>{base}</a>.</p>"
+            "<p><a href='/api/health'>API health</a> · <a href='/openapi.json'>OpenAPI</a></p>"
+            "</div></body></html>"
+        )
+        from fastapi.responses import HTMLResponse as _HTMLResponse
+
+        return _HTMLResponse(html)
+    raise HTTPException(404, "Not Found")
