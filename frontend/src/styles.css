@@ -343,3 +343,19 @@
 .project-dd-link { border: 0; background: none; color: #0e7f00; font: inherit; font-weight: 600; cursor: pointer; padding: 0; }
 .project-dd-all { width: 100%; margin-top: 4px; border-top: 1px solid #e5ede3; border-left: 0; border-right: 0; border-bottom: 0; background: transparent; padding: 10px 6px 6px; font-size: 11px; font-weight: 600; color: #147b09; cursor: pointer; font-family: inherit; }
 .project-dd-all:hover { background: #f0f7ed; }
+
+/* Connect-agent panel fix: no overlap with editor/bottom panel or toolbar tools. */
+.ide-shell > .ide-toolbar { flex-shrink: 0; }
+.ide-tools { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+.connect-box { flex-shrink: 0; max-height: min(42vh, 340px); overflow-y: auto; overflow-x: hidden; }
+.connect-box .form-inline { flex-wrap: wrap; align-items: center; }
+.connect-box .form-inline input { flex: 1 1 180px; min-width: 140px; }
+.connect-box .form-inline button { flex: 0 0 auto; white-space: nowrap; }
+.connect-box small { display: block; overflow-wrap: anywhere; }
+.ide-main { min-height: 0; }
+.ide-bottom { flex-shrink: 0; }
+@media (max-width: 760px) {
+  .ide-shell { min-height: 520px; }
+  .ide-toolbar { height: auto; min-height: 48px; flex-wrap: wrap; padding: 8px 10px; row-gap: 8px; }
+  .connect-box { max-height: none; }
+}

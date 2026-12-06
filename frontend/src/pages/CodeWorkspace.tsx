@@ -51,6 +51,7 @@ export function CodeWorkspace({ notify }: { notify: Notify }) {
   const [token, setToken] = useState(getAgentToken());
   const [connected, setConnected] = useState(false);
   const [showConnect, setShowConnect] = useState(false);
+  const connectRef = useRef<HTMLDivElement | null>(null);
   const [folderInput, setFolderInput] = useState('');
   const [roots, setRoots] = useState<string[]>([]);
   const [activeRoot, setActiveRoot] = useState('');
@@ -660,13 +661,13 @@ return (
         <div className="ide-title"><Code2 size={17} /> <b>Code Workspace</b><span className="ide-project">{activeRoot ? activeRoot.split(/[\\/]/).pop() : 'NEXORA'}</span></div>
         <div className="ide-tools">
           <button className="btn secondary small" onClick={() => { setPaletteOpen(true); setPaletteQuery(''); setPaletteIndex(0); }}><Command size={14} /> Command Palette</button>
-          <button className="btn secondary small" onClick={() => setShowConnect((v) => !v)}><Monitor size={14} /> {connected ? 'Agent connected' : 'Connect local agent'}</button>
+          <button className="btn secondary small" onClick={() => { const next = !showConnect; setShowConnect(next); if (next) { window.setTimeout(() => connectRef.current?.scrollIntoView({ block: "nearest" }), 50); } }}><Monitor size={14} /> {connected ? 'Agent connected' : 'Connect local agent'}</button>
           <button className="btn primary small" onClick={() => activePath && void saveTab(activePath as string)} disabled={!activePath}><Check size={14} /> Save</button>
         </div>
       </div>
 
       {showConnect && (
-        <div className="connect-box">
+        <div className="connect-box" ref={connectRef}>
           <b>Windows Local Development Agent</b>
           <div className="form-inline">
             <input value={agentUrlState} onChange={(e) => setAgentUrlState(e.target.value)} placeholder="Agent URL" aria-label="Agent URL" />
