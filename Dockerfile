@@ -1,9 +1,12 @@
 # NEXORA — single-service image for Render (API + built frontend).
 # Build context: repo root.  Build:  docker build -f Dockerfile .
 # The backend serves frontend/dist at "/" (see backend/app/main.py);
-# /api/* routes take priority. DATABASE_URL comes from Render env.
+# /api/* routes take priority. Secrets come from Render env (never baked in),
+# EXCEPT VITE_GOOGLE_CLIENT_ID which Vite needs at BUILD time (public ID, safe).
 FROM node:22-alpine AS frontend-build
 WORKDIR /fe
+ARG VITE_GOOGLE_CLIENT_ID=
+ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY frontend/ ./
