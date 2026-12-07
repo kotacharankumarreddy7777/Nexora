@@ -13,7 +13,7 @@ GOOGLE_TOKENINFO = "https://oauth2.googleapis.com/tokeninfo"
 
 def google_configured() -> dict:
     cid = (os.getenv("GOOGLE_CLIENT_ID") or "").strip()
-    return {"configured": bool(cid), "client_id": cid}
+    return {"configured": bool(cid)}  # privacy: never return the client id itself
 
 
 def verify_google_id_token(id_token: str) -> dict:

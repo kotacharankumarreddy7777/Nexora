@@ -123,7 +123,7 @@ export function FloatingAi({ notify, pathname }: { notify: Notify; pathname: str
             <span className="ai-float-badge"><Bot size={16} /></span>
             <div className="ai-float-titles">
               <b>NEXORA AI</b>
-              <small>{status ? (status.configured ? `${status.provider} · ${status.model}` : 'Not configured — add GROQ_API_KEY in backend/.env') : 'Checking…'}</small>
+              <small>{status ? (status.configured ? `${status.provider} · ${status.model}` : 'AI is being configured — check back soon.') : 'Checking…'}</small>
             </div>
             <button type="button" className="icon-btn" onClick={() => toggle(false)} aria-label="Close AI assistant"><X size={16} /></button>
           </div>
@@ -152,7 +152,7 @@ export function FloatingAi({ notify, pathname }: { notify: Notify; pathname: str
             <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask NEXORA AI…" aria-label="Ask NEXORA AI" />
             <button type="submit" className="btn primary" disabled={busy || !input.trim()} aria-label="Send message"><Send size={15} /></button>
           </form>
-          <p className="muted ai-float-note">Groq via backend (`GROQ_API_KEY`). History is saved per user in Neon.</p>
+          <p className="muted ai-float-note">Secured via the backend. History is saved privately per user.</p>
         </section>
       )}
 

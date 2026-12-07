@@ -32,7 +32,7 @@ export type AiStatus = { configured: boolean; provider: string; model: string; a
 export type AiChatResult = { conversation_id: string; provider: string; model: string; content: string };
 export type AiHistoryMessage = { role: string; content: string; created?: string };
 export type AiHistoryResult = { conversation_id: string; title?: string; messages: AiHistoryMessage[] };
-export type MailStatus = { smtp_configured: boolean; resend_configured: boolean; brevo_configured: boolean; preferred?: string | null; from: string };
+export type MailStatus = { smtp_configured: boolean; resend_configured: boolean; brevo_configured: boolean; preferred?: string | null };
 
 const TOKEN_KEY = 'nexora-auth-token';
 export function getAuthToken(): string {
@@ -138,7 +138,7 @@ export const api = {
   aiHistory: (conversation_id: string) => post<AiHistoryResult>('/ai/history', { conversation_id }),
   aiConversations: () => req<{ conversation_id: string; title: string; updated: string }[]>('/ai/conversations'),
   googleLogin: (id_token: string) => post<GoogleVerifyResult>('/auth/google', { id_token }),
-  googleStatus: () => req<{ configured: boolean; client_id: string }>('/auth/google/status'),
+  googleStatus: () => req<{ configured: boolean }>('/auth/google/status'),
   listUsers: () => req<ApiUser[]>('/users'),
   getUser: (id: number) => req<ApiUser>(`/users/${id}`),
   updateUser: (id: number, b: { username: string; email: string; password: string; role: string; display_name?: string }) => patch<ApiUser>(`/users/${id}`, b),

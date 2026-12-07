@@ -32,7 +32,7 @@ export function LoginPage({ notify, onAuthed }: { notify: Notify; onAuthed: (use
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [mail, setMail] = useState<{ smtp_configured: boolean; resend_configured: boolean; brevo_configured: boolean; from: string } | null>(null);
+  const [mail, setMail] = useState<{ smtp_configured: boolean; resend_configured: boolean; brevo_configured: boolean; preferred?: string | null } | null>(null);
   const [googleReady, setGoogleReady] = useState(false);
   const googleHostRef = useRef<HTMLDivElement | null>(null);
 
@@ -160,8 +160,8 @@ export function LoginPage({ notify, onAuthed }: { notify: Notify; onAuthed: (use
               {!mail
                 ? 'Checking mail configuration…'
                 : (mail.brevo_configured || mail.smtp_configured || mail.resend_configured)
-                  ? `Codes are sent from ${mail.from}. First sign-in creates your account.`
-                  : 'Email sending is not configured on the server yet (set BREVO_API_KEY in backend/.env).'}
+                  ? 'A login code will be emailed to you. First sign-in creates your account.'
+                  : 'Email sign-in is being configured — please use password or Google for now.'}
             </p>
           </form>
         ) : (
@@ -184,7 +184,7 @@ export function LoginPage({ notify, onAuthed }: { notify: Notify; onAuthed: (use
           <div ref={googleHostRef} className="google-btn-host" aria-label="Sign in with Google" />
         ) : (
           <p className="muted small-note" style={{ textAlign: 'center' }}>
-            Google sign-in is not configured yet (set `VITE_GOOGLE_CLIENT_ID`).
+            Google sign-in is not configured yet (configured by the administrator).
           </p>
         )}
         {GOOGLE_CLIENT_ID && !googleReady && <p className="muted small-note" style={{ textAlign: 'center' }}>Loading Google button…</p>}

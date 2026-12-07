@@ -547,7 +547,8 @@ def google_status():
 @app.get("/api/auth/mail-status")
 def mail_status():
     cfg = mail_configured()
-    return {"smtp_configured": cfg["smtp"], "resend_configured": cfg["resend"], "brevo_configured": cfg.get("brevo", False), "preferred": cfg.get("preferred"), "from": cfg["from"]}
+    # Privacy: booleans only — never expose sender addresses or credentials.
+    return {"smtp_configured": cfg["smtp"], "resend_configured": cfg["resend"], "brevo_configured": cfg.get("brevo", False), "preferred": cfg.get("preferred")}
 
 @app.post("/api/auth/logout")
 def logout(authorization: str | None = Header(default=None)):
