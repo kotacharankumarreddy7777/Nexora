@@ -32,7 +32,7 @@ export function LoginPage({ notify, onAuthed }: { notify: Notify; onAuthed: (use
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [mail, setMail] = useState<{ smtp_configured: boolean; resend_configured: boolean; from: string } | null>(null);
+  const [mail, setMail] = useState<{ smtp_configured: boolean; resend_configured: boolean; brevo_configured: boolean; from: string } | null>(null);
   const [googleReady, setGoogleReady] = useState(false);
   const googleHostRef = useRef<HTMLDivElement | null>(null);
 
@@ -156,12 +156,12 @@ export function LoginPage({ notify, onAuthed }: { notify: Notify; onAuthed: (use
             <button type="submit" className="btn primary login-submit" disabled={busy || !email.includes('@')}>
               {busy ? <Loader2 size={15} className="spin" /> : <Send size={14} />} Send code
             </button>
-            <p className="muted small-note">
-              {mail
-                ? (mail.smtp_configured || mail.resend_configured
-                    ? `Codes are sent from ${mail.from}. First sign-in creates your account.`
-                    : 'Email sending is not configured on the server yet (SMTP in backend/.env).')
-                : 'Checking mail configuration…'}
+<p className="muted small-note">
+              {!mail
+                ? 'Checking mail configuration…'
+                : (mail.brevo_configured || mail.smtp_configured || mail.resend_configured)
+                  ? `Codes are sent from ${mail.from}. First sign-in creates your account.`
+                  : 'Email sending is not configured on the server yet (set BREVO_API_KEY in backend/.env).'}
             </p>
           </form>
         ) : (

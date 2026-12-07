@@ -32,7 +32,7 @@ export type AiStatus = { configured: boolean; provider: string; model: string; a
 export type AiChatResult = { conversation_id: string; provider: string; model: string; content: string };
 export type AiHistoryMessage = { role: string; content: string; created?: string };
 export type AiHistoryResult = { conversation_id: string; title?: string; messages: AiHistoryMessage[] };
-export type MailStatus = { smtp_configured: boolean; resend_configured: boolean; from: string };
+export type MailStatus = { smtp_configured: boolean; resend_configured: boolean; brevo_configured: boolean; preferred?: string | null; from: string };
 
 const TOKEN_KEY = 'nexora-auth-token';
 export function getAuthToken(): string {

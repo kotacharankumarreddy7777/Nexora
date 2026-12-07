@@ -30,7 +30,7 @@ export function Teams({ notify }: { notify: Notify }) {
   const [otpCode, setOtpCode] = useState('');
   const [otpStep, setOtpStep] = useState<'email' | 'code'>('email');
   const [otpError, setOtpError] = useState('');
-  const [mailStatus, setMailStatus] = useState<{ smtp_configured: boolean; resend_configured: boolean; from: string } | null>(null);
+  const [mailStatus, setMailStatus] = useState<{ smtp_configured: boolean; resend_configured: boolean; brevo_configured: boolean; from: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -161,7 +161,7 @@ useEffect(() => { void api.mailStatus().then(setMailStatus).catch(() => setMailS
                 <button type="button" className="btn secondary" onClick={() => { setOtpStep('email'); setOtpCode(''); }}>Use another email</button>
               </form>
             )}
-            <p className="muted small-note">Sender: {mailStatus ? (mailStatus.smtp_configured ? `Gmail SMTP (${mailStatus.from})` : mailStatus.resend_configured ? `Resend (${mailStatus.from})` : 'not configured — set SMTP_USER/SMTP_PASS or RESEND_API_KEY in backend/.env') : 'checking…'}</p>
+            <p className="muted small-note">Sender: {mailStatus ? (mailStatus.brevo_configured ? `Brevo HTTPS (${mailStatus.from}) — all recipients` : mailStatus.smtp_configured ? `Gmail SMTP (${mailStatus.from})` : mailStatus.resend_configured ? `Resend (${mailStatus.from})` : 'not configured — set BREVO_API_KEY in backend/.env') : 'checking…'}</p>
           </Card>
 
           <Card style={{ marginTop: 16 }}>
