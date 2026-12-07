@@ -199,3 +199,25 @@ class EmailCode(Base):
     expires_at: Mapped[str] = mapped_column(String(80), default="")
     used_at: Mapped[str] = mapped_column(String(80), default="")
     created: Mapped[str] = mapped_column(String(80), default="")
+
+
+class AiConversation(Base):
+    """Floating-assistant conversation history (per user)."""
+    __tablename__ = "ai_conversations"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    conv_key: Mapped[str] = mapped_column(String(80), index=True)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), index=True)
+    title: Mapped[str] = mapped_column(String(200), default="New conversation")
+    created: Mapped[str] = mapped_column(String(80), default="")
+    updated: Mapped[str] = mapped_column(String(80), default="")
+
+
+class AiMessage(Base):
+    __tablename__ = "ai_messages"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    conversation_id: Mapped[int] = mapped_column(Integer, ForeignKey("ai_conversations.id"), index=True)
+    role: Mapped[str] = mapped_column(String(20), default="user")  # user|assistant|system
+    content: Mapped[str] = mapped_column(Text, default="")
+    provider: Mapped[str] = mapped_column(String(40), default="")
+    model: Mapped[str] = mapped_column(String(80), default="")
+    created: Mapped[str] = mapped_column(String(80), default="")

@@ -395,3 +395,34 @@
 .vscode-tips b { font-size: 12px; color: #26372a; }
 .vscode-tips span { font-size: 11px; color: #718174; line-height: 1.6; }
 @media (max-width: 760px) { .vscode-tips { grid-template-columns: 1fr; } .login-card { padding: 24px 18px 18px; } }
+
+/* Floating AI assistant — global, all browsers, fullscreen-safe (Prompt 15b).
+   Fixed positioning + very high z-index; panel anchors above the button and
+   never exceeds the viewport on small screens. Safe-area aware (notches). */
+.ai-float-btn { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 2147483000; width: 58px; height: 58px; border-radius: 999px; border: 1px solid #0e7f00; background: linear-gradient(145deg, #43c62e, #0e7f00); color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 0; cursor: pointer; box-shadow: 0 12px 32px rgba(14,127,0,.38), 0 2px 8px rgba(23,59,25,.25); font-family: inherit; transition: transform .16s ease, box-shadow .16s ease; }
+.ai-float-btn:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 16px 38px rgba(14,127,0,.45), 0 2px 8px rgba(23,59,25,.25); }
+.ai-float-btn:focus-visible { outline: 3px solid #43c62e; outline-offset: 3px; }
+.ai-float-btn.open { background: #fff; color: #0e7f00; border-color: #c8dbc6; }
+.ai-float-label { position: absolute; top: -7px; right: -5px; background: #111d14; color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .05em; border-radius: 999px; padding: 2px 7px; border: 1px solid #fff; }
+.ai-float-panel { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: calc(max(18px, env(safe-area-inset-bottom)) + 72px); z-index: 2147483001; width: min(380px, calc(100vw - 24px)); max-height: min(620px, calc(100dvh - 110px)); display: flex; flex-direction: column; background: rgba(255,255,255,.97); backdrop-filter: blur(16px); border: 1px solid #c8dbc6; border-radius: 16px; box-shadow: 0 22px 60px rgba(23,59,25,.28); overflow: hidden; }
+.ai-float-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #e5ede3; background: #f4fbf0; }
+.ai-float-badge { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: #e4f9df; border: 1px solid #c7edbe; color: #0e7f00; flex-shrink: 0; }
+.ai-float-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ai-float-titles b { font-size: 13px; color: #26372a; }
+.ai-float-titles small { font-size: 10px; color: #718174; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ai-float-msgs { flex: 1; min-height: 180px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.ai-float-empty { text-align: center; color: #718174; padding: 18px 8px 6px; }
+.ai-float-empty svg { color: #43c62e; }
+.ai-float-empty p { font-size: 12px; line-height: 1.6; margin: 10px 0 14px; }
+.ai-float-suggest { display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
+.ai-float-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #e5ede3; background: #fff; }
+.ai-float-form input { flex: 1; min-width: 0; border: 1px solid #d4e2d1; border-radius: 8px; padding: 11px 12px; font-size: 12px; outline-color: #43c62e; font-family: inherit; }
+.ai-float-note { font-size: 9px; text-align: center; padding: 0 12px 10px; margin: 0; background: #fff; }
+@media (max-width: 760px) {
+  .ai-float-btn { width: 54px; height: 54px; }
+  .ai-float-panel { left: 12px; right: 12px; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-float-btn { transition: none; }
+  .ai-float-btn:hover { transform: none; }
+}

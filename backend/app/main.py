@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from .auth import hash_password, verify_password, issue_token, user_id_for_token, revoke_token
 from .mail import mail_configured, send_otp_email
 from .google_auth import google_configured, verify_google_id_token
+from .ai import ai_chat as _ai_chat_impl, ai_ping as _ai_ping_impl, ai_status as _ai_status_impl, history_key as _ai_history_key, new_conversation_id as _ai_new_id
 import logging
 from slowapi import Limiter
 from slowapi.util import get_remote_address
@@ -21,7 +22,7 @@ import os
 from datetime import timedelta
 
 from .database import Base, engine, get_db
-from .models import Activity, Announcement, Branch, Discussion, Doc, Invitation, Issue, Milestone, Module, Notification, Project, ProjectMember, PullRequest, Subtask, Task, TaskAttachment, TaskComment, TaskDependency, User, EmailCode
+from .models import Activity, Announcement, Branch, Discussion, Doc, Invitation, Issue, Milestone, Module, Notification, Project, ProjectMember, PullRequest, Subtask, Task, TaskAttachment, TaskComment, TaskDependency, User, EmailCode, AiConversation, AiMessage
 
 app = FastAPI(title="NEXORA Workspace API", version="1.2.0", docs_url=None, redoc_url=None, openapi_url="/openapi.json")
 
@@ -926,6 +927,121 @@ def health():
     return {"status": "ok", "service": "md1106-workspace-api"}
 
 
+
+
+# ---------------- Floating AI assistant (Groq-first) ----------------
+class AiChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=12000)
+    conversation_id: str | None = Field(default=None, max_length=80)
+    page: str = Field(default="", max_length=200)
+
+
+class AiHistoryIn(BaseModel):
+    conversation_id: str = Field(min_length=1, max_length=80)
+
+
+def _get_or_create_conversation(db: Session, user, conv_key: str) -> AiConversation:
+    conv = db.query(AiConversation).filter_by(conv_key=conv_key, user_id=user.id).first()
+    if conv is None:
+        conv = AiConversation(conv_key=conv_key, user_id=user.id, title="New conversation", created=now_str(), updated=now_str())
+        db.add(conv); db.flush()
+    return conv
+
+
+@app.get("/api/ai/status")
+def ai_status_endpoint(user=Depends(current_user)):
+    _status = _ai_status_impl
+
+    st = _status()
+    return {**st, "authenticated": user is not None}
+
+
+@app.post("/api/ai/ping")
+@limiter.limit("10/minute")
+def ai_ping_endpoint(request: Request, user=Depends(current_user)):
+    if user is None:
+        raise HTTPException(401, "Sign in to use the AI assistant.")
+    _ping = _ai_ping_impl
+
+    return _ping()
+
+
+@app.post("/api/ai/chat")
+@limiter.limit("20/minute")
+def ai_chat_endpoint(request: Request, data: AiChatIn, db: Session = Depends(get_db), user=Depends(current_user)):
+    if user is None:
+        raise HTTPException(401, "Sign in to use the AI assistant.")
+    _chat = _ai_chat_impl
+    _new_id = _ai_new_id
+
+    conv_key = (data.conversation_id or "").strip() or _new_id()
+    conv = _get_or_create_conversation(db, user, conv_key)
+    db.add(AiMessage(conversation_id=conv.id, role="user", content=data.message, created=now_str()))
+    db.commit()
+    history = (
+        db.query(AiMessage)
+        .filter_by(conversation_id=conv.id)
+        .order_by(AiMessage.id.desc())
+        .limit(12)
+        .all()
+    )
+    history.reverse()
+    system = (
+        "You are the NEXORA built-in assistant. Help the signed-in user "
+        "across projects, tasks, code, Git, databases, API testing, Docker and DevOps. "
+        "Be concise and practical. Current page: " + (data.page or "workspace") + "."
+    )
+    messages = [{"role": "system", "content": system}] + [
+        {"role": m.role, "content": m.content} for m in history
+    ]
+    try:
+        out = _chat(messages)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    except RuntimeError as e:
+        raise HTTPException(502, str(e))
+    reply = AiMessage(conversation_id=conv.id, role="assistant", content=out["content"],
+                      provider=out["provider"], model=out["model"], created=now_str())
+    db.add(reply)
+    if conv.title == "New conversation":
+        conv.title = data.message.strip().split("\n")[0][:80] or "New conversation"
+    conv.updated = now_str()
+    db.commit()
+    return {
+        "conversation_id": conv_key,
+        "provider": out["provider"],
+        "model": out["model"],
+        "content": out["content"],
+    }
+
+
+@app.post("/api/ai/history")
+def ai_history_endpoint(data: AiHistoryIn, db: Session = Depends(get_db), user=Depends(current_user)):
+    if user is None:
+        raise HTTPException(401, "Sign in to use the AI assistant.")
+    conv = db.query(AiConversation).filter_by(conv_key=data.conversation_id, user_id=user.id).first()
+    if conv is None:
+        return {"conversation_id": data.conversation_id, "messages": []}
+    rows = db.query(AiMessage).filter_by(conversation_id=conv.id).order_by(AiMessage.id).all()
+    return {
+        "conversation_id": conv.conv_key,
+        "title": conv.title,
+        "messages": [{"role": r.role, "content": r.content, "created": r.created} for r in rows],
+    }
+
+
+@app.get("/api/ai/conversations")
+def ai_conversations_endpoint(db: Session = Depends(get_db), user=Depends(current_user)):
+    if user is None:
+        raise HTTPException(401, "Sign in to use the AI assistant.")
+    rows = (
+        db.query(AiConversation)
+        .filter_by(user_id=user.id)
+        .order_by(AiConversation.updated.desc())
+        .limit(20)
+        .all()
+    )
+    return [{"conversation_id": r.conv_key, "title": r.title, "updated": r.updated} for r in rows]
 
 
 # ---------------- Static frontend (single-service deploy) ----------------

@@ -21,6 +21,7 @@ import { Docs, Discussions } from './pages/Docs';
 import { Teams, ActivityPage, Analytics, SettingsPage, SearchPage } from './pages/Workspace';
 import { VsCodeLauncher } from './pages/VsCodeLauncher';
 import { LoginPage } from './pages/LoginPage';
+import { FloatingAi } from './components/FloatingAi';
 
 const NAV: { label: string; icon: React.ElementType; path: string }[] = [
   { label: 'Overview', icon: LayoutDashboard, path: '/' },
@@ -146,23 +147,25 @@ useEffect(() => {
 
   if (!currentUser) {
     if (!authChecked) {
-      return (
+      return (<>
         <div className="login-shell">
           <div className="login-card" style={{ textAlign: 'center' }}>
             <NexoraLogo size={52} />
             <p className="muted" style={{ marginTop: 12 }}>Checking your session…</p>
           </div>
         </div>
+        <FloatingAi notify={notify} pathname={location.pathname} />
+        </>
       );
     }
-    if (!currentUser) {
-      return (
+      return (<>
         <Routes>
           <Route path="/login" element={<LoginPage notify={notify} onAuthed={(u) => setCurrentUser(u)} />} />
           <Route path="*" element={<LoginPage notify={notify} onAuthed={(u) => setCurrentUser(u)} />} />
         </Routes>
+        <FloatingAi notify={notify} pathname={location.pathname} />
+        </>
       );
-    }
   }
   return (
     <div className="app-shell">
@@ -283,6 +286,7 @@ useEffect(() => {
           </Routes>
         </div>
       </main>
+      <FloatingAi notify={notify} pathname={location.pathname} />
       {notice && <div className="toast" role="status"><Check size={16} />{notice}</div>}
     </div>
   );

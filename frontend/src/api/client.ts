@@ -28,6 +28,10 @@ export type OtpRequestResult = { ok: boolean; message: string; via?: string };
 export type OtpVerifyResult = { token: string; user: ApiUser; created_account: boolean };
 export type GoogleVerifyResult = { token: string; user: ApiUser; created_account: boolean };
 
+export type AiStatus = { configured: boolean; provider: string; model: string; authenticated?: boolean };
+export type AiChatResult = { conversation_id: string; provider: string; model: string; content: string };
+export type AiHistoryMessage = { role: string; content: string; created?: string };
+export type AiHistoryResult = { conversation_id: string; title?: string; messages: AiHistoryMessage[] };
 export type MailStatus = { smtp_configured: boolean; resend_configured: boolean; from: string };
 
 const TOKEN_KEY = 'nexora-auth-token';
@@ -129,6 +133,10 @@ export const api = {
   otpRequest: (email: string) => post<OtpRequestResult>('/auth/otp/request', { email }),
   otpVerify: (email: string, code: string) => post<OtpVerifyResult>('/auth/otp/verify', { email, code }),
   mailStatus: () => req<MailStatus>('/auth/mail-status'),
+  aiStatus: () => req<AiStatus>('/ai/status'),
+  aiChat: (b: { message: string; conversation_id?: string; page?: string }) => post<AiChatResult>('/ai/chat', b),
+  aiHistory: (conversation_id: string) => post<AiHistoryResult>('/ai/history', { conversation_id }),
+  aiConversations: () => req<{ conversation_id: string; title: string; updated: string }[]>('/ai/conversations'),
   googleLogin: (id_token: string) => post<GoogleVerifyResult>('/auth/google', { id_token }),
   googleStatus: () => req<{ configured: boolean; client_id: string }>('/auth/google/status'),
   listUsers: () => req<ApiUser[]>('/users'),
