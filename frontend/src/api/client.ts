@@ -24,6 +24,10 @@ export type ApiAnnouncement = { id: number; title: string; body: string; author:
 export type ProjectHealth = { project_id: number; score: number; label: string; tasks: number; done: number; overdue_today: number; modules: number; milestones: number };
 export type Contributions = { user: ApiUser; tasks_assigned: number; tasks_done: number; comments: number; issues_assigned: number; projects_owned: number; memberships: number };export type ApiOverview = { projects: number; tasks: number; open_tasks: number; done_tasks: number; issues_open: number; pull_requests_open: number; notifications_unread: number; branches: number };
 
+export type OtpRequestResult = { ok: boolean; message: string; via?: string };
+export type OtpVerifyResult = { token: string; user: ApiUser; created_account: boolean };
+export type MailStatus = { smtp_configured: boolean; resend_configured: boolean; from: string };
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) { super(message); this.status = status; }
@@ -110,6 +114,9 @@ export const api = {
   login: (b: { username: string; password: string }) => post<AuthResult>('/auth/login', b),
   logout: () => req<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
   me: () => req<ApiUser>('/auth/me'),
+  otpRequest: (email: string) => post<OtpRequestResult>('/auth/otp/request', { email }),
+  otpVerify: (email: string, code: string) => post<OtpVerifyResult>('/auth/otp/verify', { email, code }),
+  mailStatus: () => req<MailStatus>('/auth/mail-status'),
   listUsers: () => req<ApiUser[]>('/users'),
   getUser: (id: number) => req<ApiUser>(`/users/${id}`),
   updateUser: (id: number, b: { username: string; email: string; password: string; role: string; display_name?: string }) => patch<ApiUser>(`/users/${id}`, b),

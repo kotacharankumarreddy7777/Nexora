@@ -26,6 +26,11 @@ export function Teams({ notify }: { notify: Notify }) {
   const [contrib, setContrib] = useState<Record<number, { tasks_assigned: number; tasks_done: number; comments: number }>>({});
   const [busy, setBusy] = useState(false);
   const [pendingToken, setPendingToken] = useState('');
+  const [otpEmail, setOtpEmail] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpStep, setOtpStep] = useState<'email' | 'code'>('email');
+  const [otpError, setOtpError] = useState('');
+  const [mailStatus, setMailStatus] = useState<{ smtp_configured: boolean; resend_configured: boolean; from: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -53,6 +58,31 @@ export function Teams({ notify }: { notify: Notify }) {
 
   useEffect(() => { void load(); }, [load]);
 
+useEffect(() => { void api.mailStatus().then(setMailStatus).catch(() => setMailStatus(null)); }, []);
+
+  const requestOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otpEmail.includes('@')) { setOtpError('Enter a valid email address.'); return; }
+    setOtpError(''); setBusy(true);
+    try {
+      const r = await api.otpRequest(otpEmail.trim());
+      setOtpStep('code');
+      notify(`Code sent via ${r.via || 'email'} — check your inbox.`);
+    } catch (err) { setOtpError(toastText(err)); } finally { setBusy(false); }
+  };
+
+  const verifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setOtpError(''); setBusy(true);
+    try {
+      const r = await api.otpVerify(otpEmail.trim(), otpCode);
+      localStorage.setItem('md1106-auth-token', r.token);
+      setOtpCode('');
+      setOtpStep('email');
+      notify(r.created_account ? `Account created for ${r.user.username} — welcome to NEXORA.` : `Logged in as ${r.user.username}.`);
+      await load();
+    } catch (err) { setOtpError(toastText(err)); } finally { setBusy(false); }
+  };
   const register = async (e: React.FormEvent) => {
     e.preventDefault();
     const err = validateMin(form.username, 'Username', 2) || validateMin(form.password, 'Password', 6);
@@ -113,6 +143,25 @@ export function Teams({ notify }: { notify: Notify }) {
               <button className="btn primary" type="submit" disabled={busy}><Plus size={15} /> Create user</button>
             </form>
             <p className="muted small-note">Passwords are hashed (PBKDF2) in the backend; login tokens are issued per session. The seeded single-developer flow keeps working without signing in.</p>
+          </Card>
+
+<Card style={{ marginTop: 16 }}>
+            <h3>Login with email OTP</h3>
+            <p className="muted small-note">Enter your email, we send a 6-digit code (10 minutes). First OTP login creates your account automatically.</p>
+            {otpError && <FormNotice value={otpError} />}
+            {otpStep === 'email' ? (
+              <form className="form-inline" onSubmit={requestOtp}>
+                <input type="email" value={otpEmail} onChange={(e) => setOtpEmail(e.target.value)} placeholder="you@gmail.com" aria-label="Email for OTP" />
+                <button className="btn primary" type="submit" disabled={busy || !otpEmail.includes('@')}><Send size={14} /> Send code</button>
+              </form>
+            ) : (
+              <form className="form-inline" onSubmit={verifyOtp}>
+                <input value={otpCode} onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit code" aria-label="OTP code" inputMode="numeric" />
+                <button className="btn primary" type="submit" disabled={busy || otpCode.length !== 6}><Check size={14} /> Verify & log in</button>
+                <button type="button" className="btn secondary" onClick={() => { setOtpStep('email'); setOtpCode(''); }}>Use another email</button>
+              </form>
+            )}
+            <p className="muted small-note">Sender: {mailStatus ? (mailStatus.smtp_configured ? `Gmail SMTP (${mailStatus.from})` : mailStatus.resend_configured ? `Resend (${mailStatus.from})` : 'not configured — set SMTP_USER/SMTP_PASS or RESEND_API_KEY in backend/.env') : 'checking…'}</p>
           </Card>
 
           <Card style={{ marginTop: 16 }}>

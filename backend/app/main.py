@@ -8,16 +8,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 from .auth import hash_password, verify_password, issue_token, user_id_for_token, revoke_token
+from .mail import mail_configured, send_otp_email
 import logging
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from starlette.requests import Request
 from starlette.responses import JSONResponse
+import hashlib
 import os
+from datetime import timedelta
 
 from .database import Base, engine, get_db
-from .models import Activity, Announcement, Branch, Discussion, Doc, Invitation, Issue, Milestone, Module, Notification, Project, ProjectMember, PullRequest, Subtask, Task, TaskAttachment, TaskComment, TaskDependency, User
+from .models import Activity, Announcement, Branch, Discussion, Doc, Invitation, Issue, Milestone, Module, Notification, Project, ProjectMember, PullRequest, Subtask, Task, TaskAttachment, TaskComment, TaskDependency, User, EmailCode
 
 app = FastAPI(title="NEXORA Workspace API", version="1.2.0", docs_url=None, redoc_url=None, openapi_url="/openapi.json")
 
@@ -419,6 +422,95 @@ def login(request: Request, data: LoginIn, db: Session = Depends(get_db)):
     token = issue_token(user.id)
     return {"token": token, "user": UserOut.model_validate(user)}
 
+
+# ---------------- Email OTP login (Gmail SMTP / Resend) ----------------
+class OtpRequestIn(BaseModel):
+    email: str = Field(min_length=3, max_length=240)
+
+
+class OtpVerifyIn(BaseModel):
+    email: str = Field(min_length=3, max_length=240)
+    code: str = Field(min_length=6, max_length=6)
+
+
+def _otp_hash(email: str, code: str) -> str:
+    return hashlib.sha256(f"{email.strip().lower()}:{code.strip()}".encode("utf-8")).hexdigest()
+
+
+def _otp_expiry_iso() -> str:
+    return (datetime.utcnow() + timedelta(minutes=10)).isoformat() + "Z"
+
+
+@app.post("/api/auth/otp/request")
+@limiter.limit("5/minute")
+def otp_request(request: Request, data: OtpRequestIn, db: Session = Depends(get_db)):
+    email = data.email.strip().lower()
+    if "@" not in email or "." not in email.split("@")[-1]:
+        raise HTTPException(422, "Enter a valid email address")
+    cfg = mail_configured()
+    if not cfg["smtp"] and not cfg["resend"]:
+        raise HTTPException(503, "Email sending is not configured on the server (set SMTP_USER/SMTP_PASS or RESEND_API_KEY in backend/.env).")
+    # Invalidate older unused codes for this email/purpose.
+    now_iso = datetime.utcnow().isoformat() + "Z"
+    db.query(EmailCode).filter_by(email=email, purpose="login", used_at="").update({EmailCode.used_at: now_iso})
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    row = EmailCode(email=email, code_hash=_otp_hash(email, code), purpose="login", attempts=0,
+                    expires_at=_otp_expiry_iso(), used_at="", created=now_str())
+    db.add(row)
+    db.commit()
+    try:
+        via = send_otp_email(email, code)
+    except Exception as e:
+        log.warning("OTP send failed to %s: %s", email, e)
+        raise HTTPException(502, f"Could not send the email ({e}). Check SMTP settings in backend/.env.")
+    log.info("OTP issued to %s via %s", email, via.get("via"))
+    return {"ok": True, "message": "Code sent. Check your inbox (expires in 10 minutes).", "via": via.get("via")}
+
+
+@app.post("/api/auth/otp/verify")
+@limiter.limit("10/minute")
+def otp_verify(request: Request, data: OtpVerifyIn, db: Session = Depends(get_db)):
+    email = data.email.strip().lower()
+    row = (
+        db.query(EmailCode)
+        .filter_by(email=email, purpose="login", used_at="")
+        .order_by(EmailCode.id.desc())
+        .first()
+    )
+    if not row:
+        raise HTTPException(400, "No active code for this email. Request a new code.")
+    if datetime.utcnow().isoformat() + "Z" > row.expires_at:
+        raise HTTPException(400, "Code expired. Request a new code.")
+    if row.attempts >= 5:
+        raise HTTPException(429, "Too many wrong attempts. Request a new code.")
+    if not secrets.compare_digest(row.code_hash, _otp_hash(email, data.code)):
+        row.attempts += 1
+        db.commit()
+        raise HTTPException(401, "Incorrect code. Try again.")
+    row.used_at = datetime.utcnow().isoformat() + "Z"
+    user = db.query(User).filter_by(email=email).first()
+    created_now = False
+    if user is None:
+        base = email.split("@")[0] or "user"
+        username = base
+        suffix = 1
+        while db.query(User).filter_by(username=username).first():
+            suffix += 1
+            username = f"{base}{suffix}"
+        user = User(username=username, email=email, display_name=username,
+                    password_hash="", role="developer", created=now_str())
+        db.add(user); db.flush()
+        created_now = True
+    token = issue_token(user.id)
+    log_activity(db, f"OTP login: {user.username}" + (" (account created)" if created_now else ""), "Team")
+    db.commit(); db.refresh(user)
+    return {"token": token, "user": UserOut.model_validate(user), "created_account": created_now}
+
+
+@app.get("/api/auth/mail-status")
+def mail_status():
+    cfg = mail_configured()
+    return {"smtp_configured": cfg["smtp"], "resend_configured": cfg["resend"], "from": cfg["from"]}
 
 @app.post("/api/auth/logout")
 def logout(authorization: str | None = Header(default=None)):

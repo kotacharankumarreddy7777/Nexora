@@ -187,3 +187,15 @@ class Activity(Base):
     kind: Mapped[str] = mapped_column(String(40), default="Info")
     created: Mapped[str] = mapped_column(String(80), default="")
     actor: Mapped[str] = mapped_column(String(120), default="You")
+
+class EmailCode(Base):
+    """One-time login codes (hashed at rest; plaintext never stored)."""
+    __tablename__ = "email_codes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    email: Mapped[str] = mapped_column(String(240), index=True)
+    code_hash: Mapped[str] = mapped_column(String(200))
+    purpose: Mapped[str] = mapped_column(String(40), default="login")  # login
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    expires_at: Mapped[str] = mapped_column(String(80), default="")
+    used_at: Mapped[str] = mapped_column(String(80), default="")
+    created: Mapped[str] = mapped_column(String(80), default="")
