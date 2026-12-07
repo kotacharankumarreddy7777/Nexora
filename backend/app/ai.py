@@ -13,11 +13,11 @@ import secrets
 import httpx
 
 DEFAULT_MODELS = {
-    "groq": "llama-3.3-70b-versatile",
+    "groq": "openai/gpt-oss-120b",
     "openai": "gpt-4o-mini",
     "gemini": "gemini-2.0-flash",
     "anthropic": "claude-3-5-sonnet-latest",
-    "openai-compatible": "llama-3.3-70b-versatile",
+    "openai-compatible": "openai/gpt-oss-120b",
 }
 DEFAULT_BASES = {
     "groq": "https://api.groq.com/openai/v1",

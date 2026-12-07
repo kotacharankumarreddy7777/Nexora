@@ -19,7 +19,7 @@ const DEFAULT_MODELS: Record<AiProviderId, string> = {
   gemini: 'gemini-2.0-flash',
   openai: 'gpt-4o-mini',
   anthropic: 'claude-3-5-sonnet-latest',
-  'openai-compatible': 'llama-3.1-8b-instant',
+  'openai-compatible': 'openai/gpt-oss-120b',
 };
 
 const DEFAULT_BASES: Record<AiProviderId, string> = {

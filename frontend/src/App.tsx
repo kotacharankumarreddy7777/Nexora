@@ -185,7 +185,7 @@ useEffect(() => {
               try { const list = await api.listProjects(); setSwitchProjects(list.slice(0, 8)); } catch { setSwitchProjects([]); } finally { setSwitchLoading(false); }
             }
           }}>
-            <span className="online-dot" />MD1106 Â· Locator<ChevronDown size={15} className={switchOpen ? 'chev-open' : ''} />
+            <span className="online-dot" />NEXORA · MD1106 Locator<ChevronDown size={15} className={switchOpen ? 'chev-open' : ''} />
           </button>
           {switchOpen && (
             <div className="project-dropdown" role="listbox" aria-label="Projects">
