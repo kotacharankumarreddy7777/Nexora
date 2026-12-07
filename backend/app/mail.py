@@ -43,7 +43,7 @@ def mail_configured() -> dict:
         "smtp": _smtp_ready(),
         "resend": _resend_ready(),
         "from": _from_address(),
-        "preferred": "resend" if _resend_ready() else ("smtp" if _smtp_ready() else None),
+        "preferred": (os.getenv("MAIL_PREFER") or ("resend" if _resend_ready() else ("smtp" if _smtp_ready() else None))),
     }
 
 
@@ -83,25 +83,31 @@ def _send_via_smtp(to: str, subject: str, body: str) -> dict:
 
 
 def send_email(to: str, subject: str, body: str) -> dict:
-    """Resend (HTTPS) first; fall back to SMTP only if Resend is absent/fails."""
+    """Honor MAIL_PREFER ("smtp" | "resend"); default Resend HTTPS first,
+    then SMTP. Set MAIL_PREFER=smtp to force Gmail-only (local dev)."""
+    pref = (os.getenv("MAIL_PREFER") or "").strip().lower()
+    order = []
+    if pref == "smtp":
+        if _smtp_ready(): order.append(("smtp", _send_via_smtp))
+        if _resend_ready(): order.append(("resend", _send_via_resend))
+    elif pref == "resend":
+        if _resend_ready(): order.append(("resend", _send_via_resend))
+        if _smtp_ready(): order.append(("smtp", _send_via_smtp))
+    else:
+        if _resend_ready(): order.append(("resend", _send_via_resend))
+        if _smtp_ready(): order.append(("smtp", _send_via_smtp))
     errors: list[str] = []
-    if _resend_ready():
+    for name, fn in order:
         try:
-            return _send_via_resend(to, subject, body)
-        except Exception as e:  # noqa: BLE001 - fall back to SMTP, keep both errors visible
-            errors.append(f"resend: {e}")
-    if _smtp_ready():
-        try:
-            return _send_via_smtp(to, subject, body)
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"smtp: {e}")
+            return fn(to, subject, body)
+        except Exception as e:  # noqa: BLE001 - try next sender, keep errors visible
+            errors.append(f"{name}: {e}")
     if errors:
         raise RuntimeError("Email send failed (" + "; ".join(errors) + ")")
     raise RuntimeError(
         "No email sender configured. Set RESEND_API_KEY (preferred) or "
         "SMTP_USER/SMTP_PASS (Gmail App Password) in backend/.env."
     )
-
 
 def send_otp_email(to: str, code: str) -> dict:
     subject = "Your NEXORA login code"
