@@ -514,7 +514,7 @@ app.get('/api/tools', requireDevice, async (_req, res) => {
   try { res.json(await detectTools()); } catch (e) { sendError(res, e, 500); }
 });
 
-app.get('/api/status', requireDevice, (_req, res) => {
+app.get('/api/status', requireDevice, async (_req, res) => {
   res.json({
     agent: 'nexora-local-agent',
     version: '2.0.0',
@@ -525,6 +525,7 @@ app.get('/api/status', requireDevice, (_req, res) => {
     devices: listDevices().filter((d) => !d.revoked).length,
     watching: Boolean(watchTimer),
     processes: listProcesses().filter((p) => p.status === 'running').length,
+    vscode: { installed: !!(await findVsCode()), codePath: await findVsCode() },
   });
 });
 
@@ -1428,6 +1429,68 @@ app.post('/api/backups/restore', requireDevice, async (req, res) => {
     const { restoreBackup } = await import('./backup.js');
     res.json(await restoreBackup(state.root || '', String(req.body?.backupId || ''), gitDevice(req)));
   } catch (e) { sendError(res, e, 400); }
+});
+/* ---------------- Open in real VS Code (Prompt: VS Code launcher) ---------------- */
+const VSCODE_CANDIDATES = [
+  'C:\\Users\\ASUS\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe',
+  path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Microsoft VS Code', 'Code.exe'),
+  'C:\\Program Files\\Microsoft VS Code\\Code.exe',
+  'C:\\Program Files (x86)\\Microsoft VS Code\\Code.exe',
+];
+
+async function findVsCode(): Promise<string | null> {
+  for (const candidate of VSCODE_CANDIDATES) {
+    if (!candidate) continue;
+    try {
+      const st = await fsp.stat(candidate);
+      if (st.isFile()) return candidate;
+    } catch { /* next */ }
+  }
+  return null;
+}
+
+app.get('/api/vscode/status', requireDevice, async (_req, res) => {
+  const exe = await findVsCode();
+  res.json({ installed: !!exe, codePath: exe });
+});
+
+app.post('/api/vscode/open', requireDevice, async (req, res) => {
+  try {
+    const exe = await findVsCode();
+    if (!exe) {
+      res.status(404).json({
+        ok: false,
+        error: 'VS Code was not found on this PC. Install it from https://code.visualstudio.com then restart the agent.',
+      });
+      return;
+    }
+    const folder = String(req.body?.folder || '').trim() || state.root || '';
+    if (!folder) {
+      res.status(400).json({ ok: false, error: 'No folder given. Type a folder path or open one in the agent first.' });
+      return;
+    }
+    const target = await fsp.realpath(path.resolve(folder)).catch(() => null);
+    if (!target) {
+      res.status(400).json({ ok: false, error: `Folder does not exist: ${folder}` });
+      return;
+    }
+    const st = await fsp.stat(target);
+    if (!st.isDirectory()) {
+      res.status(400).json({ ok: false, error: `Not a folder: ${folder}` });
+      return;
+    }
+    const { spawn } = await import('node:child_process');
+    const child = spawn(exe, ['-r', target], { detached: true, stdio: 'ignore', windowsHide: false });
+    child.unref();
+    audit('vscode.open', target, gitDevice(req));
+    res.json({
+      ok: true,
+      message: `Opening "${path.basename(target)}" in Visual Studio Code…`,
+      codePath: exe,
+      path: target,
+      reusedWindow: true,
+    });
+  } catch (e) { sendError(res, e, 500); }
 });
 app.listen(PORT, HOST, () => {
   console.log(`NEXORA Local Agent v2 listening on http://${HOST}:${PORT}`);

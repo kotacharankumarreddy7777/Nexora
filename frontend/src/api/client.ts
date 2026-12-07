@@ -26,8 +26,20 @@ export type Contributions = { user: ApiUser; tasks_assigned: number; tasks_done:
 
 export type OtpRequestResult = { ok: boolean; message: string; via?: string };
 export type OtpVerifyResult = { token: string; user: ApiUser; created_account: boolean };
+export type GoogleVerifyResult = { token: string; user: ApiUser; created_account: boolean };
+
 export type MailStatus = { smtp_configured: boolean; resend_configured: boolean; from: string };
 
+const TOKEN_KEY = 'nexora-auth-token';
+export function getAuthToken(): string {
+  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+}
+export function setAuthToken(token: string): void {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch { /* storage unavailable */ }
+}
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) { super(message); this.status = status; }
@@ -37,7 +49,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
-      headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+      headers: { 'Content-Type': 'application/json', ...(getAuthToken() ? { Authorization: 'Bearer ' + getAuthToken() } : {}), ...(init?.headers || {}) },
       ...init,
     });
   } catch {
@@ -117,6 +129,8 @@ export const api = {
   otpRequest: (email: string) => post<OtpRequestResult>('/auth/otp/request', { email }),
   otpVerify: (email: string, code: string) => post<OtpVerifyResult>('/auth/otp/verify', { email, code }),
   mailStatus: () => req<MailStatus>('/auth/mail-status'),
+  googleLogin: (id_token: string) => post<GoogleVerifyResult>('/auth/google', { id_token }),
+  googleStatus: () => req<{ configured: boolean; client_id: string }>('/auth/google/status'),
   listUsers: () => req<ApiUser[]>('/users'),
   getUser: (id: number) => req<ApiUser>(`/users/${id}`),
   updateUser: (id: number, b: { username: string; email: string; password: string; role: string; display_name?: string }) => patch<ApiUser>(`/users/${id}`, b),

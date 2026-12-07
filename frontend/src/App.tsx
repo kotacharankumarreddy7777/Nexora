@@ -5,7 +5,8 @@ import {
   CheckSquare, ChevronDown, ChevronRight, Code2, GitBranch, GitPullRequest, LayoutDashboard,
   Menu, MessageSquare, MoreHorizontal, Search, Settings, Users, X,
 } from 'lucide-react';
-import { api } from './api/client';
+import { api, getAuthToken, setAuthToken } from './api/client';
+import type { ApiUser } from './api/client';
 import type { AppNotification } from './types';
 import { toastText } from './components/ui';
 import { NexoraLogo } from './components/Brand';
@@ -19,14 +20,15 @@ import { Repository, PullRequests } from './pages/Repository';
 import { Issues } from './pages/Issues';
 import { Docs, Discussions } from './pages/Docs';
 import { Teams, ActivityPage, Analytics, SettingsPage, SearchPage } from './pages/Workspace';
-import { CodeWorkspace } from './pages/CodeWorkspace';
+import { VsCodeLauncher } from './pages/VsCodeLauncher';
+import { LoginPage } from './pages/LoginPage';
 
 const NAV: { label: string; icon: React.ElementType; path: string }[] = [
   { label: 'Overview', icon: LayoutDashboard, path: '/' },
   { label: 'My Tasks', icon: CheckSquare, path: '/tasks' },
   { label: 'Projects', icon: BriefcaseBusiness, path: '/projects' },
   { label: 'Teams', icon: Users, path: '/teams' },
-  { label: 'Code Workspace', icon: Code2, path: '/code' },
+  { label: 'VS Code', icon: Code2, path: '/code' },
   { label: 'Repository', icon: GitBranch, path: '/repository' },
   { label: 'Pull Requests', icon: GitPullRequest, path: '/pull-requests' },
   { label: 'Issues & Bugs', icon: Bug, path: '/issues' },
@@ -58,6 +60,8 @@ function App() {
   const [switchProjects, setSwitchProjects] = useState<{ id: number; code: string; name: string }[]>([]);
   const [switchLoading, setSwitchLoading] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [currentUser, setCurrentUser] = useState<ApiUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
@@ -87,6 +91,20 @@ function App() {
     } finally { setNotifLoading(false); }
   };
 
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      if (!getAuthToken()) { if (alive) setAuthChecked(true); return; }
+      try {
+        const me = await api.me();
+        if (alive) setCurrentUser(me);
+      } catch {
+        setAuthToken('');
+        if (alive) setCurrentUser(null);
+      } finally { if (alive) setAuthChecked(true); }
+    })();
+    return () => { alive = false; };
+  }, [location.pathname]);
   useEffect(() => { setMobile(false); }, [location.pathname]);
   useEffect(() => { void loadNotifs(); }, [refreshKey, location.pathname]);
 
@@ -174,11 +192,11 @@ function App() {
           <div className="agent-status">
             <span className="status-dot" />
             <div><b>Local agent</b><small>127.0.0.1:4317</small></div>
-            <button title="Open Code Workspace" aria-label="Open Code Workspace" onClick={() => navigate('/code')}><ArrowUpRight size={14} /></button>
+            <button title="Open in VS Code" aria-label="Open in VS Code" onClick={() => navigate('/code')}><ArrowUpRight size={14} /></button>
           </div>
           <div className="profile">
-            <div className="avatar">YO</div>
-            <div><b>Workspace Owner</b><small>Administrator</small></div>
+            <div className="avatar">{(currentUser?.display_name || currentUser?.username || 'YO').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</div>
+            <div><b>{currentUser?.display_name || currentUser?.username || 'Workspace Owner'}</b><small>{currentUser?.role || 'Administrator'}</small></div>
             <button className="icon-btn" title="Settings" aria-label="Settings" onClick={() => navigate('/settings')}><MoreHorizontal size={18} /></button>
           </div>
         </div>
@@ -221,7 +239,8 @@ function App() {
                 </div>
               )}
             </div>
-            <div className="avatar small">YO</div>
+            <div className="avatar small">{(currentUser?.display_name || currentUser?.username || 'YO').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</div>
+            <button className="btn secondary small" onClick={() => { void (async () => { try { await api.logout(); } catch { /* ignore */ } setAuthToken(''); setCurrentUser(null); navigate('/login'); })(); }}>Sign out</button>
           </div>
         </header>
         <div className="page-wrap">
@@ -233,7 +252,7 @@ function App() {
             <Route path="/projects/:id/overview" element={<ProjectOverview notify={notify} bump={bump} />} />
             <Route path="/tasks" element={<TasksPage notify={notify} bump={bump} refreshKey={refreshKey} />} />
             <Route path="/teams" element={<Teams notify={notify} />} />
-            <Route path="/code" element={<CodeWorkspace notify={notify} />} />
+            <Route path="/code" element={<VsCodeLauncher notify={notify} />} />
             <Route path="/repository" element={<Repository notify={notify} bump={bump} />} />
             <Route path="/pull-requests" element={<PullRequests notify={notify} bump={bump} />} />
             <Route path="/issues" element={<Issues notify={notify} bump={bump} />} />

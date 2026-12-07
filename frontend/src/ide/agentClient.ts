@@ -108,8 +108,8 @@ export function createAgentClient(base: string, token: string) {
   const callPublic = <T,>(path: string) => request<T>(base, token, path, undefined, false);
   return {
     health: () => callPublic<{ status: string; agent: string; version: string; root: string | null; pairedDevices: number }>('/health'),
+    status: () => call<{ root: string | null; watching: boolean; processes: number; vscode?: { installed: boolean; codePath: string | null } }>('/status'),
     pair: (code: string, name: string) => request<{ ok: boolean; deviceId: string; token: string; name: string }>(base, '', '/api/pair', { method: 'POST', body: JSON.stringify({ code, name }) }, false),
-    status: () => call<{ root: string | null; watching: boolean; processes: number }>('/api/status'),
     root: () => call<{ root: string | null }>('/api/root'),
     tree: () => call<TreeNode[]>('/api/tree'),
     selectFolder: (folder: string) => call<{ ok: boolean; root: string }>('/api/select-folder', { method: 'POST', body: JSON.stringify({ folder }) }),
@@ -226,7 +226,9 @@ export function createAgentClient(base: string, token: string) {
     deployRollback: (id: string) => call<{ ok: boolean; output: string }>('/deploy/rollback', { method: 'POST', body: JSON.stringify({ id }) }),
     envFiles: () => call<{ path: string; keys: string[] }[]>('/deploy/env-files'),
     envSet: (file: string, key: string, value: string) => call<{ ok: boolean; output: string }>('/deploy/env-files/set', { method: 'POST', body: JSON.stringify({ file, key, value }) }),
-    audit: (limit = 100) => call<{ at: string; device?: string; action: string; detail: string }[]>(`/api/audit?limit=${limit}`),
+    vscodeStatus: () => call<{ installed: boolean; codePath: string | null }>('/vscode/status'),
+    openInVsCode: (folder: string) => call<{ ok: boolean; message: string; codePath?: string; path?: string; reusedWindow?: boolean }>('/vscode/open', { method: 'POST', body: JSON.stringify({ folder }) }),
+    openRootInVsCode: () => call<{ ok: boolean; message: string; codePath?: string; path?: string; reusedWindow?: boolean }>('/vscode/open', { method: 'POST', body: JSON.stringify({}) }),    audit: (limit = 100) => call<{ at: string; device?: string; action: string; detail: string }[]>(`/api/audit?limit=${limit}`),
   };
 }
 

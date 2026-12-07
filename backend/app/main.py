@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 from .auth import hash_password, verify_password, issue_token, user_id_for_token, revoke_token
 from .mail import mail_configured, send_otp_email
+from .google_auth import google_configured, verify_google_id_token
 import logging
 from slowapi import Limiter
 from slowapi.util import get_remote_address
@@ -424,6 +425,10 @@ def login(request: Request, data: LoginIn, db: Session = Depends(get_db)):
 
 
 # ---------------- Email OTP login (Gmail SMTP / Resend) ----------------
+class GoogleLoginIn(BaseModel):
+    id_token: str = Field(min_length=10, max_length=4000)
+
+
 class OtpRequestIn(BaseModel):
     email: str = Field(min_length=3, max_length=240)
 
@@ -506,6 +511,37 @@ def otp_verify(request: Request, data: OtpVerifyIn, db: Session = Depends(get_db
     db.commit(); db.refresh(user)
     return {"token": token, "user": UserOut.model_validate(user), "created_account": created_now}
 
+
+@app.post("/api/auth/google")
+@limiter.limit("10/minute")
+def google_login(request: Request, data: GoogleLoginIn, db: Session = Depends(get_db)):
+    try:
+        profile = verify_google_id_token(data.id_token)
+    except ValueError as e:
+        raise HTTPException(401, str(e))
+    email = profile["email"]
+    user = db.query(User).filter_by(email=email).first()
+    created_now = False
+    if user is None:
+        base = email.split("@")[0] or "user"
+        username = base
+        suffix = 1
+        while db.query(User).filter_by(username=username).first():
+            suffix += 1
+            username = f"{base}{suffix}"
+        display = (profile.get("name") or username).strip()[:160]
+        user = User(username=username, email=email, display_name=display, password_hash="", role="developer", created=now_str())
+        db.add(user); db.flush()
+        created_now = True
+    token = issue_token(user.id)
+    log_activity(db, f"Google login: {user.username}" + (" (account created)" if created_now else ""), "Team")
+    db.commit(); db.refresh(user)
+    return {"token": token, "user": UserOut.model_validate(user), "created_account": created_now}
+
+
+@app.get("/api/auth/google/status")
+def google_status():
+    return google_configured()
 
 @app.get("/api/auth/mail-status")
 def mail_status():

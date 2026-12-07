@@ -161,7 +161,7 @@ export function Dashboard({ notify, bump, refreshKey }: { notify: Notify; bump: 
         <Card>
           <div className="card-head"><div><h3>Quick access</h3><p>Continue where you left off</p></div></div>
           <div className="quick-grid">
-            <Link to="/code"><Code2 /><b>Open Code Workspace</b><small>Edit and run project files</small></Link>
+            <Link to="/code"><Code2 /><b>Open in VS Code</b><small>Launch the original VS Code app</small></Link>
             <Link to="/repository"><GitBranch /><b>Repository</b><small>Manage source control</small></Link>
             <Link to="/docs"><BookOpen /><b>Documentation</b><small>Project notes and specs</small></Link>
             <Link to="/analytics"><BarChart3 /><b>Analytics</b><small>Project progress</small></Link>
