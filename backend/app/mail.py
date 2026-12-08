@@ -1,19 +1,24 @@
-"""Email sending for NEXORA auth — Brevo HTTPS first, Resend/SMTP fallbacks.
+"""Email sending for NEXORA auth — Google (Gmail) ONLY.
 
-Why Brevo first on Render: outbound SMTP (587/465) is blocked there
-("[Errno 101] Network is unreachable"), while HTTPS (443) always works.
-Brevo's free plan (300 emails/day) allows a **verified sender email**
-(your Gmail) to send to *any* recipient — no domain purchase needed.
+Removed: Resend + Brevo + Cloudflare paths (owner decision).
+Two Gmail transports, both Google:
+  1. Direct SMTP (smtp.gmail.com:587) — works anywhere outbound SMTP is
+     allowed (your PC / local backend).
+  2. Agent relay — when SMTP is blocked (e.g. Render free tier returns
+     "[Errno 101] Network is unreachable" on port 587), the backend asks
+     your Windows Local Agent over HTTPS? No — over its paired HTTP API
+     (AGENT_RELAY_URL, default http://127.0.0.1:4317) to send via Gmail
+     from your PC. The agent holds SMTP credentials; the cloud backend
+     only forwards {to, subject, body} with its device token.
 
 Configuration (backend/.env — never frontend, never git):
-  BREVO_API_KEY=xkeysib-...                  # preferred (HTTPS, all recipients)
-  # In Brevo: Settings -> Senders -> add + verify your Gmail, e.g.
-  #   NEXORA <kotacharankumarreddy7777@gmail.com>
-  MAIL_FROM=NEXORA <kotacharankumarreddy7777@gmail.com>
-  MAIL_PREFER=brevo                          # brevo | resend | smtp
-  # Fallbacks:
-  # RESEND_API_KEY=re_...                    # HTTPS, own-email only w/o domain
-  # SMTP_USER / SMTP_PASS                    # Gmail, local-only (Render blocks)
+  SMTP_HOST=smtp.gmail.com
+  SMTP_PORT=587
+  SMTP_USER=you@gmail.com
+  SMTP_PASS=<Gmail App Password>     # 2-Step Verification -> App passwords
+  MAIL_FROM=you@gmail.com            # Gmail sender (must match SMTP_USER)
+  AGENT_RELAY_URL=http://127.0.0.1:4317   # optional; default loopback agent
+  AGENT_DEVICE_TOKEN=...                  # agent pairing token (Render only)
 """
 import os
 import smtplib
@@ -24,12 +29,9 @@ def _smtp_ready() -> bool:
     return bool((os.getenv("SMTP_USER") or "").strip() and (os.getenv("SMTP_PASS") or "").strip())
 
 
-def _resend_ready() -> bool:
-    return bool((os.getenv("RESEND_API_KEY") or "").strip())
-
-
-def _brevo_ready() -> bool:
-    return bool((os.getenv("BREVO_API_KEY") or "").strip())
+def _relay_configured() -> bool:
+    # Relay needs a device token to authenticate to the agent.
+    return bool((os.getenv("AGENT_DEVICE_TOKEN") or "").strip())
 
 
 def _from_address() -> str:
@@ -38,72 +40,15 @@ def _from_address() -> str:
         if "<" in raw and ">" in raw:
             return raw[raw.index("<") + 1:raw.index(">")].strip()
         return raw
-    if _smtp_ready():
-        return (os.getenv("SMTP_USER") or "").strip()
-    return "onboarding@resend.dev"
-
-
-def _from_header() -> str:
-    raw = (os.getenv("MAIL_FROM") or "").strip()
-    if raw:
-        return raw
-    addr = _from_address()
-    return f"NEXORA <{addr}>" if "@" in addr else addr
+    return (os.getenv("SMTP_USER") or "").strip()
 
 
 def mail_configured() -> dict:
-    pref = (os.getenv("MAIL_PREFER") or "").strip().lower()
-    if pref not in ("brevo", "resend", "smtp"):
-        pref = "brevo" if _brevo_ready() else ("resend" if _resend_ready() else ("smtp" if _smtp_ready() else None))
     return {
         "smtp": _smtp_ready(),
-        "resend": _resend_ready(),
-        "brevo": _brevo_ready(),
-        "from": _from_address(),
-        "preferred": pref,
+        "relay": _relay_configured(),
+        "preferred": "smtp" if _smtp_ready() else ("agent-relay" if _relay_configured() else None),
     }
-
-
-def _send_via_brevo(to: str, subject: str, body: str) -> dict:
-    import httpx
-
-    api_key = (os.getenv("BREVO_API_KEY") or "").strip()
-    sender_email = _from_address()
-    payload = {
-        "sender": {"name": "NEXORA", "email": sender_email},
-        "to": [{"email": to}],
-        "subject": subject,
-        "textContent": body,
-    }
-    resp = httpx.post(
-        "https://api.brevo.com/v3/smtp/email",
-        json=payload,
-        headers={"api-key": api_key, "Content-Type": "application/json", "Accept": "application/json"},
-        timeout=30,
-    )
-    if resp.status_code >= 300:
-        raise RuntimeError(f"Brevo error {resp.status_code}: {resp.text[:400]}")
-    return {"via": "brevo", "to": to}
-
-
-def _send_via_resend(to: str, subject: str, body: str) -> dict:
-    import httpx
-
-    api_key = (os.getenv("RESEND_API_KEY") or "").strip()
-    raw_from = (os.getenv("MAIL_FROM") or "").strip()
-    from_value = raw_from if raw_from else "NEXORA <onboarding@resend.dev>"
-    # Brevo-style Gmail sender must not leak into Resend (it needs its own sender).
-    if "@gmail.com" in from_value.lower() and "onboarding@resend.dev" not in from_value.lower():
-        from_value = "NEXORA <onboarding@resend.dev>"
-    resp = httpx.post(
-        "https://api.resend.com/emails",
-        json={"from": from_value, "to": [to], "subject": subject, "text": body},
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-        timeout=30,
-    )
-    if resp.status_code >= 300:
-        raise RuntimeError(f"Resend error {resp.status_code}: {resp.text[:400]}")
-    return {"via": "resend", "to": to}
 
 
 def _send_via_smtp(to: str, subject: str, body: str) -> dict:
@@ -112,7 +57,7 @@ def _send_via_smtp(to: str, subject: str, body: str) -> dict:
     user = (os.getenv("SMTP_USER") or "").strip()
     password = (os.getenv("SMTP_PASS") or "").replace(" ", "")
     msg = EmailMessage()
-    msg["From"] = _from_header()
+    msg["From"] = f"NEXORA <{_from_address() or user}>"
     msg["To"] = to
     msg["Subject"] = subject
     msg.set_content(body)
@@ -123,31 +68,40 @@ def _send_via_smtp(to: str, subject: str, body: str) -> dict:
     return {"via": "smtp", "to": to}
 
 
+def _send_via_agent_relay(to: str, subject: str, body: str) -> dict:
+    import httpx
+
+    base = (os.getenv("AGENT_RELAY_URL") or "http://127.0.0.1:4317").strip().rstrip("/")
+    token = (os.getenv("AGENT_DEVICE_TOKEN") or "").strip()
+    resp = httpx.post(
+        f"{base}/api/mail/send",
+        json={"to": to, "subject": subject, "body": body},
+        headers={"x-agent-token": token, "Content-Type": "application/json"},
+        timeout=45,
+    )
+    if resp.status_code >= 300:
+        raise RuntimeError(f"Agent relay error {resp.status_code}: {resp.text[:400]}")
+    return {"via": "agent-relay", "to": to}
+
+
 def send_email(to: str, subject: str, body: str) -> dict:
-    """Try senders in MAIL_PREFER order; first success wins, errors aggregated."""
-    pref = (os.getenv("MAIL_PREFER") or "").strip().lower()
-    senders = {
-        "brevo": _send_via_brevo if _brevo_ready() else None,
-        "resend": _send_via_resend if _resend_ready() else None,
-        "smtp": _send_via_smtp if _smtp_ready() else None,
-    }
-    order_names: list[str] = []
-    if pref in senders and senders[pref]:
-        order_names.append(pref)
-    for name in ("brevo", "resend", "smtp"):
-        if senders.get(name) and name not in order_names:
-            order_names.append(name)
+    """Gmail only: direct SMTP first, then your PC's agent relay."""
     errors: list[str] = []
-    for name in order_names:
+    if _smtp_ready():
         try:
-            return senders[name](to, subject, body)
-        except Exception as e:  # noqa: BLE001 - try next sender, keep errors visible
-            errors.append(f"{name}: {e}")
+            return _send_via_smtp(to, subject, body)
+        except Exception as e:  # noqa: BLE001 - fall through to relay
+            errors.append(f"smtp: {e}")
+    if _relay_configured():
+        try:
+            return _send_via_agent_relay(to, subject, body)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"agent-relay: {e}")
     if errors:
         raise RuntimeError("Email send failed (" + "; ".join(errors) + ")")
     raise RuntimeError(
-        "No email sender configured. Set BREVO_API_KEY (preferred, works for "
-        "all recipients) or RESEND_API_KEY / SMTP_USER+SMTP_PASS in backend/.env."
+        "Gmail sending is not configured. Set SMTP_USER/SMTP_PASS "
+        "(Gmail App Password) in backend/.env, or AGENT_DEVICE_TOKEN for relay."
     )
 
 

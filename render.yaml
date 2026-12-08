@@ -5,8 +5,8 @@
 #   - runs FastAPI which serves the app at / and APIs under /api/*
 # Secrets (dashboard only, NEVER in git). Add ALL of these in
 # nexora -> Environment, then Manual Deploy (build arg needs a rebuild):
-#   DATABASE_URL, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM,
-#   RESEND_API_KEY (optional), GOOGLE_CLIENT_ID, VITE_GOOGLE_CLIENT_ID,
+#   DATABASE_URL, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, AGENT_DEVICE_TOKEN,
+#   GOOGLE_CLIENT_ID, VITE_GOOGLE_CLIENT_ID, AGENT_DEVICE_TOKEN (Gmail relay),
 #   GROQ_API_KEY, AI_PROVIDER=groq, AI_MODEL=openai/gpt-oss-120b
 services:
   - type: web
@@ -37,7 +37,9 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
-      - key: RESEND_API_KEY
+      - key: AGENT_DEVICE_TOKEN
+        sync: false
+      - key: AGENT_RELAY_URL
         sync: false
       - key: AI_PROVIDER
         value: groq

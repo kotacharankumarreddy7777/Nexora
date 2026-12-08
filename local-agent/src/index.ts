@@ -1492,6 +1492,30 @@ app.post('/api/vscode/open', requireDevice, async (req, res) => {
     });
   } catch (e) { sendError(res, e, 500); }
 });
+/* ---------------- Gmail relay (Render -> your PC -> Gmail) ---------------- */
+app.post('/api/mail/send', requireDevice, async (req, res) => {
+  try {
+    const { sendGmailRelay, gmailRelayConfigured } = await import('./mail.js');
+    if (!gmailRelayConfigured()) {
+      res.status(503).json({ ok: false, error: 'Gmail relay is not configured on the agent (set SMTP_USER/SMTP_PASS in local-agent/.env).' });
+      return;
+    }
+    const to = String(req.body?.to || '').trim();
+    const subject = String(req.body?.subject || '').slice(0, 200);
+    const body = String(req.body?.body || '').slice(0, 20000);
+    if (!to || !to.includes('@') || !subject || !body) {
+      res.status(400).json({ ok: false, error: 'to, subject and body are required.' });
+      return;
+    }
+    const result = await sendGmailRelay(to, subject, body, gitDevice(req));
+    res.json({ ...result });
+  } catch (e) { sendError(res, e, 502); }
+});
+
+app.get('/api/mail/status', requireDevice, async (_req, res) => {
+  const { gmailRelayConfigured, gmailFrom } = await import('./mail.js');
+  res.json({ configured: gmailRelayConfigured(), from: gmailFrom() ? 'configured' : '' });
+});
 app.listen(PORT, HOST, () => {
   console.log(`NEXORA Local Agent v2 listening on http://${HOST}:${PORT}`);
   if (!PAIRING_CODE && !BOOTSTRAP_TOKEN) {

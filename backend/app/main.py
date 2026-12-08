@@ -425,7 +425,7 @@ def login(request: Request, data: LoginIn, db: Session = Depends(get_db)):
     return {"token": token, "user": UserOut.model_validate(user)}
 
 
-# ---------------- Email OTP login (Gmail SMTP / Resend) ----------------
+# ---------------- Email OTP login (Google/Gmail only) ----------------
 class GoogleLoginIn(BaseModel):
     id_token: str = Field(min_length=10, max_length=4000)
 
@@ -454,8 +454,8 @@ def otp_request(request: Request, data: OtpRequestIn, db: Session = Depends(get_
     if "@" not in email or "." not in email.split("@")[-1]:
         raise HTTPException(422, "Enter a valid email address")
     cfg = mail_configured()
-    if not cfg["smtp"] and not cfg["resend"]:
-        raise HTTPException(503, "Email sending is not configured on the server (set SMTP_USER/SMTP_PASS or RESEND_API_KEY in backend/.env).")
+    if not cfg["smtp"] and not cfg.get("relay"):
+        raise HTTPException(503, "Gmail sending is not configured on the server (set SMTP_USER/SMTP_PASS in backend/.env).")
     # Invalidate older unused codes for this email/purpose.
     now_iso = datetime.utcnow().isoformat() + "Z"
     db.query(EmailCode).filter_by(email=email, purpose="login", used_at="").update({EmailCode.used_at: now_iso})
@@ -548,7 +548,7 @@ def google_status():
 def mail_status():
     cfg = mail_configured()
     # Privacy: booleans only — never expose sender addresses or credentials.
-    return {"smtp_configured": cfg["smtp"], "resend_configured": cfg["resend"], "brevo_configured": cfg.get("brevo", False), "preferred": cfg.get("preferred")}
+    return {"smtp_configured": cfg["smtp"], "relay_configured": cfg.get("relay", False), "preferred": cfg.get("preferred")}
 
 @app.post("/api/auth/logout")
 def logout(authorization: str | None = Header(default=None)):

@@ -32,7 +32,7 @@ export function LoginPage({ notify, onAuthed }: { notify: Notify; onAuthed: (use
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [mail, setMail] = useState<{ smtp_configured: boolean; resend_configured: boolean; brevo_configured: boolean; preferred?: string | null } | null>(null);
+  const [mail, setMail] = useState<import('../api/client').MailStatus | null>(null);
   const [googleReady, setGoogleReady] = useState(false);
   const googleHostRef = useRef<HTMLDivElement | null>(null);
 
@@ -159,7 +159,7 @@ export function LoginPage({ notify, onAuthed }: { notify: Notify; onAuthed: (use
 <p className="muted small-note">
               {!mail
                 ? 'Checking mail configuration…'
-                : (mail.brevo_configured || mail.smtp_configured || mail.resend_configured)
+                : (mail.smtp_configured || mail.relay_configured)
                   ? 'A login code will be emailed to you. First sign-in creates your account.'
                   : 'Email sign-in is being configured — please use password or Google for now.'}
             </p>
