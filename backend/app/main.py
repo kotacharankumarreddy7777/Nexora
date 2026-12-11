@@ -39,9 +39,17 @@ async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
 # Structured logging (stderr; ready for journald/container log shipping).
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("md1106")
+# CORS: localhost dev origins always; production origins only when listed
+# in CORS_ORIGINS (comma-separated env, e.g. https://<domain>). Same-origin
+# deploys (Render/FastAPI serving frontend/dist) need no CORS at all.
+_cors_origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
+for _origin in (os.getenv("CORS_ORIGINS") or "").split(","):
+    _origin = _origin.strip().rstrip("/")
+    if _origin and _origin not in _cors_origins:
+        _cors_origins.append(_origin)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=_cors_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization", "X-Requested-With"],

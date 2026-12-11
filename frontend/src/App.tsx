@@ -20,6 +20,7 @@ import { Issues } from './pages/Issues';
 import { Docs, Discussions } from './pages/Docs';
 import { Teams, ActivityPage, Analytics, SettingsPage, SearchPage } from './pages/Workspace';
 import { VsCodeLauncher } from './pages/VsCodeLauncher';
+import { CodeWorkspace } from './pages/CodeWorkspace';
 import { LoginPage } from './pages/LoginPage';
 import { FloatingAi } from './components/FloatingAi';
 
@@ -273,6 +274,8 @@ useEffect(() => {
             <Route path="/projects/:id/overview" element={<ProjectOverview notify={notify} bump={bump} />} />
             <Route path="/tasks" element={<TasksPage notify={notify} bump={bump} refreshKey={refreshKey} />} />
             <Route path="/teams" element={<Teams notify={notify} />} />
+            <Route path="/code" element={<CodeWorkspace notify={notify} />} />
+            <Route path="/vscode" element={<VsCodeLauncher notify={notify} />} />
             <Route path="/repository" element={<Repository notify={notify} bump={bump} />} />
             <Route path="/pull-requests" element={<PullRequests notify={notify} bump={bump} />} />
             <Route path="/issues" element={<Issues notify={notify} bump={bump} />} />

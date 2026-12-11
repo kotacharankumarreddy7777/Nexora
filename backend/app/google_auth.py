@@ -11,9 +11,14 @@ import httpx
 GOOGLE_TOKENINFO = "https://oauth2.googleapis.com/tokeninfo"
 
 
+def _client_id() -> str:
+    return (os.getenv("GOOGLE_CLIENT_ID") or "").strip()
+
+
 def google_configured() -> dict:
-    cid = (os.getenv("GOOGLE_CLIENT_ID") or "").strip()
-    return {"configured": bool(cid)}  # privacy: never return the client id itself
+    # Privacy: the public status endpoint must never return the client id.
+    # Verification reads it server-side via _client_id() instead.
+    return {"configured": bool(_client_id())}
 
 
 def verify_google_id_token(id_token: str) -> dict:
@@ -28,7 +33,7 @@ def verify_google_id_token(id_token: str) -> dict:
     if resp.status_code != 200:
         raise ValueError("Google rejected this ID token (expired or invalid).")
     data = resp.json()
-    if data.get("aud") != cfg["client_id"]:
+    if data.get("aud") != _client_id():
         raise ValueError("Google token audience mismatch (wrong Client ID).")
     ev = data.get("email_verified")
     if not (ev is True or str(ev).lower() in ("true", "1")):
