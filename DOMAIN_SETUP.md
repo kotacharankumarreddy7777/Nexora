@@ -72,16 +72,36 @@ Write down: Domain = __________ · NS1 = __________ · NS2 = __________
 5. Test: from a phone/another mailbox send mail to `hello@<YOURDOMAIN>` -> must land in Gmail inbox (check Spam).
 6. DMARC: Cloudflare DNS -> Add record: Type `TXT`, Name `_dmarc`, Content `v=DMARC1; p=none; rua=mailto:dmarc@<YOURDOMAIN>`, TTL Auto. Verify: `nslookup -type=TXT _dmarc.<YOURDOMAIN>` and `nslookup -type=MX <YOURDOMAIN>`.
 
-## STEP 6 — Sending OTP mail FROM Render (agent relay — read carefully)
+## STEP 6 — Sending OTP mail FROM Render (Brevo HTTPS — read carefully)
 
-Render free tier often BLOCKS outbound SMTP port 587, so the cloud backend cannot send Gmail SMTP directly. NEXORA already has the fix built in (`backend/app/mail.py`): SMTP first, then relay via your PC agent.
+Render free tier BLOCKS outbound SMTP port 587 (you will see
+`[Errno 101] Network is unreachable`). This is a Render network block — your
+Gmail settings are fine (locally OTP works). Fix: send via HTTPS (port 443),
+which Render allows. NEXORA supports Brevo first, then Resend, then SMTP,
+then the PC agent relay (`backend/app/mail.py`). Do the Brevo path:
 
-1. On your PC: start the local agent from `local-agent` (`npm run dev`, port 4317). Pair the PWA once (Code Workspace -> Connect local agent) so a device token exists.
-2. In Render Environment set `AGENT_DEVICE_TOKEN` = that paired device token and `AGENT_RELAY_URL` = your reachable relay URL. ⚠️ The default `http://127.0.0.1:4317` only works if Render can reach your PC — it cannot across the internet by default. Options:
-   a. Test Render SMTP first — some regions/ports work; login page shows mail status honestly (`/api/auth/mail-status`).
-   b. Expose the agent relay over HTTPS via a tunnel you control (e.g. Cloudflare Tunnel to 127.0.0.1:4317) and set AGENT_RELAY_URL to that HTTPS URL. Keep device-token auth on.
-   c. Skip (b): users on the deployed site use password or Google sign-in only; email OTP works fully on localhost. Do not fake it — the UI already says so.
-3. Locally (your PC backend) nothing changes: `.env` SMTP to smtp.gmail.com:587 with your Gmail App Password sends OTP mail directly. Test via Login -> Email OTP.
+1. Create a FREE Brevo account: https://app.brevo.com -> Sign up (use your Gmail).
+2. Verify sender: **Settings -> Senders, Domains & Dedicated IPs -> Senders ->
+   Add a sender** -> enter your Gmail address exactly as in `SMTP_USER` ->
+   open Gmail -> click the activation link. (Brevo requires this; unverified
+   sender = mail rejected.)
+3. Get API key: top-right avatar -> **SMTP & API -> API Keys -> Generate a new
+   API key** (starts `xkeysib-`) -> copy it.
+4. Render -> `nexora` -> **Environment** -> add `BREVO_API_KEY` = that key.
+   Also confirm `MAIL_FROM` = `NEXORA <your-gmail>` (must match the verified sender).
+   Keep the local SMTP vars — they are the fallback and cost nothing.
+5. **Manual Deploy -> Deploy latest commit** in Render, wait until Live.
+6. Test: `https://<your-site>/api/auth/mail-status` must show
+   `"brevo_configured": true, "preferred": "brevo"`. Then Login -> Email OTP ->
+   Send code -> code arrives from `via: brevo`. ✅ OTP on Render fixed.
+
+Fallbacks if Brevo is down: set `RESEND_API_KEY` instead (Resend free tier,
+verify sender in Resend Domains the same way). Last resort (PC must stay on):
+agent relay — run `local-agent` (`npm run dev`), pair once in Code Workspace,
+expose `127.0.0.1:4317` over HTTPS via a tunnel you control (e.g. Cloudflare
+Tunnel), set `AGENT_DEVICE_TOKEN` + `AGENT_RELAY_URL` in Render. Do NOT point
+`AGENT_RELAY_URL` at `127.0.0.1` from Render — Render cannot reach your PC.
+Locally nothing changes: Gmail SMTP from `backend\.env` works today.
 
 ## STEP 7 — Register your domain in Google sign-in
 
@@ -110,6 +130,6 @@ Render free tier often BLOCKS outbound SMTP port 587, so the cloud backend canno
 | Site will not open after linking | Propagation unfinished | Wait 1–2 h; check https://dnschecker.org |
 | Render domain never verifies | Cloudflare proxy ON | Set CNAMEs to grey cloud OFF; re-check TXT spelling |
 | SSL errors | Cert not issued yet / wrong mode | Wait minutes; SSL = Full (Strict) only after Render verifies |
-| OTP mail fails on Render only | SMTP 587 blocked there | Use agent relay (Step 6) or password/Google sign-in on cloud |
+| OTP mail fails on Render only (`Errno 101`) | SMTP 587 blocked on Render free tier | Set `BREVO_API_KEY` (Step 6) — HTTPS on 443 works; verify sender in Brevo |
 | Google button missing on domain | Origin not registered / stale build | Step 7 origins + Manual Deploy rebuild on Render |
 | Two SPF records error | Old + new SPF at `@` | Delete the old one; keep exactly one `v=spf1` TXT |

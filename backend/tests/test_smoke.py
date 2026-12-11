@@ -45,6 +45,15 @@ def test_auth_flow():
     assert client.get("/api/auth/me").status_code == 401
 
 
+def test_mail_status_shape():
+    r = client.get("/api/auth/mail-status")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    # Booleans + preferred only — never addresses/keys.
+    assert set(body) >= {"smtp_configured", "relay_configured", "brevo_configured", "resend_configured", "preferred"}
+    assert body["preferred"] in (None, "brevo", "resend", "smtp", "agent-relay")
+
+
 def test_tasks_and_collab():
     r = client.post("/api/tasks", json={
         "code": "TST-T1", "title": "Probe task", "status": "Todo", "priority": "High",

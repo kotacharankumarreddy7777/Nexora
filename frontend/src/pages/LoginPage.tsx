@@ -159,7 +159,7 @@ export function LoginPage({ notify, onAuthed }: { notify: Notify; onAuthed: (use
 <p className="muted small-note">
               {!mail
                 ? 'Checking mail configuration…'
-                : (mail.smtp_configured || mail.relay_configured)
+                : (mail.preferred || mail.smtp_configured || mail.relay_configured || mail.brevo_configured || mail.resend_configured)
                   ? 'A login code will be emailed to you. First sign-in creates your account.'
                   : 'Email sign-in is being configured — please use password or Google for now.'}
             </p>
